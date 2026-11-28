@@ -3,6 +3,7 @@ __pycache__/
 *.pyc
 _site_*.html
 *.png
+!qa/referencias/**/*.png
 *.jpg
 *.mp3
 *.wav

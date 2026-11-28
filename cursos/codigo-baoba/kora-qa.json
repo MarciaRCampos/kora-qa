@@ -1,0 +1,6 @@
+{
+  "jogo": "../../../codigo-baoba/index.html",
+  "referencias": "qa/referencias",
+  "completa": ["bash qa/rodar.sh tudo"],
+  "audio": ["python3 qa/teste_vozes.py --sem-asr"]
+}

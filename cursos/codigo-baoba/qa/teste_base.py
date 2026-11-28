@@ -22,8 +22,9 @@ with sync_playwright() as p:
     txt=pg.inner_text('#painel'); ok('Base rápida: textos e dicionários' in txt, f'{tag}: Base rápida não apareceu')
     ok(not pg.evaluate("document.documentElement.scrollWidth>innerWidth+1"), f'{tag}: rolagem lateral na Base rápida')
     pg.screenshot(path=A.captura(f'{tag}_base.png'), full_page=False)
-    pg.keyboard.press('2'); pg.wait_for_timeout(400)
-    ok('Isso!' in pg.inner_text('#bmsg'), f'{tag}: tecla 2 não respondeu certo na Base rápida')
+    pos=pg.evaluate("[...document.querySelectorAll('#painel .op')].findIndex(b=>+b.dataset.k===BASES.dic.pergunta.r)+1")  # alternativas sorteadas
+    pg.keyboard.press(str(pos)); pg.wait_for_timeout(400)
+    ok('Isso!' in pg.inner_text('#bmsg'), f'{tag}: tecla {pos} (alternativa certa) não respondeu certo na Base rápida')
     pg.click('#bsegue'); pg.wait_for_timeout(1200)
     ok('Etapa 1' in pg.inner_text('#painel') and pg.is_visible('#verbase'), f'{tag}: etapa 1 do Vendas não abriu depois da Base rápida')
     pg.click('#verbase'); pg.wait_for_timeout(700); ok('Base rápida' in pg.inner_text('#painel'), f'{tag}: botão Base rápida não reabriu')
