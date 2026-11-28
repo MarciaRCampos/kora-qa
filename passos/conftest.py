@@ -14,6 +14,7 @@ JOGO = Path(os.environ.get('KORA_JOGO', '')).resolve()
 REFS = Path(os.environ.get('KORA_REFS') or RAIZ / 'referencias')
 SAIDA = Path(os.environ.get('KORA_SAIDA') or RAIZ / 'saida')
 AXE = (RAIZ / 'vendor' / 'axe.min.js').read_text(encoding='utf-8')
+AMBIENTE = os.environ.get('KORA_AMBIENTE') or ('github' if os.environ.get('GITHUB_ACTIONS') else 'local')
 
 # telas que um teste não abre: o final dispara vídeo e envio de "concluído" ao site
 PULAR_TELAS = {'final'}
@@ -257,7 +258,8 @@ def igual_aprovada(ctx):
     curso = re.sub(r'[^a-z0-9]+', '-', ctx['pagina'].evaluate('() => __KORA_QA__.chave').lower())
     w, h = ctx['tamanho']; faltam, difs = [], []
     for niv, png in ctx['certificados'].items():
-        ref = REFS / curso / f'certificado_{niv}_{w}x{h}.png'
+        # cada ambiente desenha as letras de um jeito: uma referência aprovada por ambiente
+        ref = REFS / curso / AMBIENTE / f'certificado_{niv}_{w}x{h}.png'
         novo = SAIDA / 'certificados' / curso / ref.name
         novo.parent.mkdir(parents=True, exist_ok=True); novo.write_bytes(png)
         if not ref.exists():

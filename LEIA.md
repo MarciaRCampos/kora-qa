@@ -44,6 +44,12 @@ com data, código e QR cobertos, e compara com as imagens aprovadas em
 ficam "esperando aprovação" e as fotos vão para `qa/saida/kora-qa/certificados/`.
 Depois de conferir as fotos com a prévia aprovada, rode `--aprovar-certificado`.
 
+Cada ambiente desenha as letras com uma suavização um pouco diferente, então há
+uma referência por ambiente: `qa/referencias/<curso>/local/` e
+`qa/referencias/<curso>/github/` (escolhida por `GITHUB_ACTIONS`, ou forçada com
+`KORA_AMBIENTE`). Para aprovar as do GitHub, baixe o artefato `relatorio-kora-qa`
+da execução e copie as fotos de `certificados/` para a pasta `github/`.
+
 ## Ligar um curso novo
 
 1. Pôr o painel `window.__KORA_QA__` no jogo (ver `CONTRATO.md`).

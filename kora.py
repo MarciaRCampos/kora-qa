@@ -125,7 +125,8 @@ def aprovar_certificado(cfg, saida):
     novos = [n for n in novos if not n.stem.endswith('_diferenca')]
     if not novos: sys.exit('Nenhuma imagem gerada ainda: rode a etapa navegador primeiro.')
     for n in novos:
-        dest = refs / n.parent.name / n.name; dest.parent.mkdir(parents=True, exist_ok=True)
+        amb = os.environ.get('KORA_AMBIENTE') or ('github' if os.environ.get('GITHUB_ACTIONS') else 'local')
+        dest = refs / n.parent.name / amb / n.name; dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(n, dest); print('aprovada:', dest)
 
 
