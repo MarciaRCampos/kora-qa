@@ -1,0 +1,137 @@
+{
+ "origem": "Código Baobá, versão de 23/11/2026 (antes das aulas guiadas)",
+ "descricao": "tipo|título de cada passo, por capítulo",
+ "passos": [
+  [
+   "cena|"
+  ],
+  [
+   "cena|",
+   "aula|O que é um algoritmo",
+   "ordenar|A receita de acarajé",
+   "robo|n1",
+   "robo|n2",
+   "quiz|Revisão do dia",
+   "codigo|c1"
+  ],
+  [
+   "cena|",
+   "aula|Variáveis e tipos de dados",
+   "classificar|O depósito de tipos",
+   "mesa|Teste de mesa: as caixas mudam",
+   "quiz|Revisão do dia",
+   "codigo|c2"
+  ],
+  [
+   "cena|",
+   "aula|Operadores",
+   "vf|Verdadeiro ou falso, rápido!",
+   "quiz|Revisão do dia",
+   "codigo|c3",
+   "cena|",
+   "apagao|",
+   "cena|"
+  ],
+  [
+   "cena|",
+   "aula|Estruturas de decisão",
+   "quiz|O frete da loja",
+   "robo|n3",
+   "codigo|c4"
+  ],
+  [
+   "cena|",
+   "aula|Laços de repetição",
+   "robo|n4",
+   "robo|n5",
+   "mesa|Teste de mesa: somando no laço",
+   "codigo|c5",
+   "cena|",
+   "robo|n6",
+   "cena|"
+  ],
+  [
+   "cena|",
+   "aula|Listas e índices",
+   "prateleira|A prateleira da Kiara",
+   "quiz|Revisão do dia",
+   "codigo|c6"
+  ],
+  [
+   "cena|",
+   "aula|Funções",
+   "robo|n7",
+   "prever|Quanto custa o frete?",
+   "quiz|Revisão do dia",
+   "codigo|c7"
+  ],
+  [
+   "cena|",
+   "interrogatorio|",
+   "cena|",
+   "bug|",
+   "cena|",
+   "aula|Depuração",
+   "mesa|Último teste antes de dormir",
+   "codigo|c8"
+  ],
+  [
+   "cena|",
+   "quiz|Entrevista simulada: técnica",
+   "cena|",
+   "robo|n8",
+   "cena|",
+   "portfolio|",
+   "cena|",
+   "final|"
+  ],
+  [
+   "cena|",
+   "aula|Textos (strings)",
+   "vf|Strings: verdadeiro ou falso?",
+   "prateleira|Os caracteres do código",
+   "codigo|c10",
+   "quiz|Revisão da semana",
+   "cena|"
+  ],
+  [
+   "cena|",
+   "aula|Dicionários",
+   "mesa|Teste de mesa: o estoque muda",
+   "codigo|c11",
+   "quiz|Revisão da semana",
+   "cena|"
+  ],
+  [
+   "cena|",
+   "aula|Laços aninhados e matrizes",
+   "robo|n9",
+   "mesa|Teste de mesa: laço dentro de laço",
+   "codigo|c12",
+   "quiz|Revisão da semana",
+   "cena|"
+  ],
+  [
+   "cena|",
+   "aula|Busca e ordenação",
+   "binaria|Ache o pedido",
+   "bolha|Ordene com o método da bolha",
+   "codigo|c13",
+   "quiz|Revisão da semana",
+   "cena|"
+  ],
+  [
+   "cena|",
+   "aula|Recursão",
+   "mesa|Teste de mesa: a pilha de chamadas",
+   "codigo|c14",
+   "bug|",
+   "cena|",
+   "quiz|Entrevista simulada: efetivação",
+   "cena|",
+   "portfolio|",
+   "cena|",
+   "final|"
+  ]
+ ]
+}
