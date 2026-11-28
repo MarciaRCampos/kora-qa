@@ -207,13 +207,16 @@ def ordem_muda(ctx):
 
 @then(parsers.parse('a tela mostra "{texto}"'))
 def mostra(ctx, texto):
+    # o texto renderizado vem com o text-transform do CSS (ex.: título em maiúsculas):
+    # a regra é sobre as palavras, então compara sem diferenciar maiúsculas
     corpo = ctx['pagina'].inner_text('body')
-    assert texto in corpo, f'"{texto}" não aparece na tela'
+    assert texto.casefold() in corpo.casefold(), f'"{texto}" não aparece na tela'
 
 @then('a tela mostra o aviso de simulação do próprio curso')
 def mostra_aviso(ctx):
     pg = ctx['pagina']; aviso = pg.evaluate('() => __KORA_QA__.textos.avisoSimulacao')
-    assert aviso and aviso in pg.inner_text('body'), 'O aviso de simulação não aparece na tela'
+    corpo = ' '.join(pg.inner_text('body').split()).casefold()
+    assert aviso and ' '.join(aviso.split()).casefold() in corpo, 'O aviso de simulação não aparece na tela'
 
 @then(parsers.parse('o aviso de simulação contém "{trecho}"'))
 def aviso_contem(ctx, trecho):
