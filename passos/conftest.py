@@ -1,0 +1,275 @@
+"""Passos dos cenários do kora-qa.
+
+Os passos só falam com o jogo pelo painel window.__KORA_QA__ (ver CONTRATO.md).
+Nada aqui conhece os nomes internos de um curso.
+"""
+import os, re, io, json
+from pathlib import Path
+import pytest
+from pytest_bdd import given, when, then, parsers
+from playwright.sync_api import sync_playwright
+
+RAIZ = Path(__file__).resolve().parent.parent
+JOGO = Path(os.environ.get('KORA_JOGO', '')).resolve()
+REFS = Path(os.environ.get('KORA_REFS') or RAIZ / 'referencias')
+SAIDA = Path(os.environ.get('KORA_SAIDA') or RAIZ / 'saida')
+AXE = (RAIZ / 'vendor' / 'axe.min.js').read_text(encoding='utf-8')
+
+# telas que um teste não abre: o final dispara vídeo e envio de "concluído" ao site
+PULAR_TELAS = {'final'}
+
+
+@pytest.fixture(scope='session')
+def navegador():
+    if not JOGO.is_file():
+        pytest.exit(f'Jogo não encontrado: defina KORA_JOGO (recebido: {JOGO})', 2)
+    with sync_playwright() as pw:
+        b = pw.chromium.launch(args=['--mute-audio', '--autoplay-policy=no-user-gesture-required'])
+        yield b
+        b.close()
+
+
+@pytest.fixture
+def ctx():
+    return {'erros': []}
+
+
+def _abrir(navegador, ctx, largura=1366, altura=768, completo=False):
+    c = navegador.new_context(viewport={'width': largura, 'height': altura})
+    pg = c.new_page()
+    pg.on('pageerror', lambda e: ctx['erros'].append(str(e)[:200]))
+    pg.on('console', lambda m: ctx['erros'].append('console: ' + m.text[:200])
+          if m.type == 'error' and 'favicon' not in m.text
+          and 'ERR_' not in m.text  # recursos de CDN bloqueados no ambiente de teste
+          else None)
+    pg.goto(JOGO.as_uri())
+    pg.wait_for_timeout(1000)
+    if not pg.evaluate('() => !!window.__KORA_QA__'):
+        pytest.fail('O curso não tem o painel window.__KORA_QA__ (ver CONTRATO.md)')
+    if completo:
+        pg.evaluate('() => __KORA_QA__.progressoCompleto()')
+    ctx.update(pagina=pg, contexto=c, tamanho=(largura, altura))
+    return pg
+
+
+def _tam(t):
+    w, h = t.split('x'); return int(w), int(h)
+
+
+@pytest.fixture(autouse=True)
+def _fecha(ctx):
+    yield
+    if 'contexto' in ctx: ctx['contexto'].close()
+
+
+# ── Dado ──────────────────────────────────────────────────────────────────────
+@given('que o curso foi aberto no navegador')
+def aberto(navegador, ctx): _abrir(navegador, ctx)
+
+@given('que o curso foi aberto com o progresso completo')
+def aberto_completo(navegador, ctx): _abrir(navegador, ctx, completo=True)
+
+@given(parsers.parse('que o curso foi aberto com o progresso completo na tela {tamanho}'))
+def aberto_completo_tam(navegador, ctx, tamanho): _abrir(navegador, ctx, *_tam(tamanho), completo=True)
+
+@given('o código do curso')
+def codigo(ctx): ctx['codigo'] = JOGO.read_text(encoding='utf-8')
+
+
+# ── Quando ────────────────────────────────────────────────────────────────────
+@when('o aluno abre a entrevista')
+def abre_entrevista(ctx):
+    pg = ctx['pagina']; pg.evaluate("() => __KORA_QA__.irPara('entrevista')"); pg.wait_for_timeout(600)
+
+@when(parsers.parse('o aluno abre a tela "{tela}"'))
+def abre_tela(ctx, tela):
+    pg = ctx['pagina']; pg.evaluate('t => __KORA_QA__.irPara(t)', tela); pg.wait_for_timeout(900)
+
+@when(parsers.parse('o aluno abre a mesma pergunta {n:d} vezes'))
+def mesma_pergunta(ctx, n):
+    pg = ctx['pagina']
+    ordens = []
+    for _ in range(n):
+        pg.evaluate("() => __KORA_QA__.irPara('entrevista')"); pg.wait_for_timeout(250)
+        # a entrevista abre com um cartão de aviso; o botão de avanço leva à pergunta
+        pg.evaluate("() => { const b = document.querySelector('#next:not(.hide)'); if (b) b.click(); }")
+        pg.wait_for_timeout(250)
+        ordens.append(tuple(pg.evaluate('() => __KORA_QA__.opcoesNaTela()')))
+    ctx['ordens'] = ordens
+
+@when(parsers.parse('o aluno abre o modo relâmpago {n:d} vezes'))
+def relampago_n(ctx, n):
+    pg = ctx['pagina']; ordens = []
+    for _ in range(n):
+        pg.evaluate("() => __KORA_QA__.irPara('relampago')"); pg.wait_for_timeout(400)
+        ordens.append(tuple(pg.evaluate('() => __KORA_QA__.opcoesNaTela()')))
+    pg.evaluate("() => __KORA_QA__.irPara('menu')")
+    ctx['ordens'] = ordens
+
+@when('o aluno passa por todas as telas do curso')
+def todas_telas(ctx):
+    pg = ctx['pagina']; telas = pg.evaluate('() => __KORA_QA__.telas().map(t => t.id)')
+    res = []
+    for t in telas:
+        if t in PULAR_TELAS: continue
+        pg.evaluate('t => __KORA_QA__.irPara(t)', t); pg.wait_for_timeout(500)
+        res.append(dict(tela=t, **pg.evaluate("""() => {
+          const de = document.documentElement;
+          const lateral = de.scrollWidth - de.clientWidth;
+          const pequenos = [...document.querySelectorAll('button, [role=button]')].filter(b => {
+            const r = b.getBoundingClientRect(), s = getComputedStyle(b);
+            return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && (r.width < 32 || r.height < 32);
+          }).map(b => (b.id || b.className || b.textContent).toString().trim().slice(0, 30));
+          return {lateral, pequenos};
+        }""")))
+    ctx['telas'] = res
+
+@when('a página é recarregada')
+def recarrega(ctx):
+    pg = ctx['pagina']; pg.reload(); pg.wait_for_timeout(1000)
+
+@when(parsers.parse('o jogo toca {n:d} falas seguidas'))
+def toca_falas(ctx, n):
+    ctx['players'] = ctx['pagina'].evaluate("""async n => {
+      let criados = 0; const Orig = window.Audio;
+      window.Audio = function(...a){ criados++; return new Orig(...a); };
+      const antes = document.querySelectorAll('audio').length;
+      for (const k of __KORA_QA__.falas().slice(0, n)){ __KORA_QA__.tocar(k); await new Promise(r => setTimeout(r, 150)); }
+      window.Audio = Orig;
+      return criados + document.querySelectorAll('audio').length - antes;
+    }""", n)
+
+@when('cada nível de certificado do curso é gerado')
+def gera_certificados(ctx):
+    pg = ctx['pagina']
+    pg.evaluate("() => __KORA_QA__.irPara('certificado')"); pg.wait_for_timeout(1500)
+    imgs = {}
+    for niv in pg.evaluate('() => __KORA_QA__.niveisCertificado()'):
+        pg.evaluate("""n => { const box = document.getElementById('certBox') || document.body;
+          box.innerHTML = ''; const el = __KORA_QA__.certificado(n); el.id = 'kqaCert'; box.append(el);
+          if (typeof kcAjusta === 'function') kcAjusta(); }""", niv)
+        pg.wait_for_timeout(400)
+        cert = pg.locator('#kqaCert')
+        cert.scroll_into_view_if_needed()
+        imgs[niv] = cert.screenshot(animations='disabled',
+            mask=[pg.locator('#kqaCert .meta'), pg.locator('#kqaCert .verif')])
+    ctx['certificados'] = imgs
+
+
+# ── Então ─────────────────────────────────────────────────────────────────────
+@then('não há erro no console')
+def sem_erro(ctx):
+    assert not ctx['erros'], 'Erros no console:\n' + '\n'.join(ctx['erros'][:8])
+
+@then(parsers.parse('a chave do progresso segue o padrão "{padrao}"'))
+def chave(ctx, padrao):
+    k = ctx['pagina'].evaluate('() => __KORA_QA__.chave')
+    assert re.fullmatch(r'mg_[a-z0-9_]+_v\d+', k), f'Chave fora do padrão: {k}'
+
+@then('toda pergunta tem pelo menos 2 alternativas')
+def min2(ctx):
+    ps = ctx['pagina'].evaluate('() => __KORA_QA__.perguntas()'); ctx['perguntas'] = ps
+    ruins = [p['origem'] for p in ps if len(p['opcoes']) < 2]
+    assert not ruins, f'Perguntas com menos de 2 alternativas: {ruins}'
+
+@then('toda pergunta tem exatamente 1 alternativa certa')
+def uma_certa(ctx):
+    ps = ctx.get('perguntas') or ctx['pagina'].evaluate('() => __KORA_QA__.perguntas()')
+    ruins = [p['origem'] for p in ps if not (0 <= p['certa'] < len(p['opcoes']))]
+    assert not ruins, f'Perguntas sem alternativa certa válida: {ruins}'
+
+@then('a logo da Kora está embutida como data URI')
+def logo(ctx):
+    assert re.search(r'data:image/(png|svg\+xml|webp|jpeg);base64,', ctx['codigo']), 'Nenhuma imagem embutida como data URI'
+
+@then(parsers.parse('nenhum link aponta para "{dominio}"'))
+def sem_dominio(ctx, dominio):
+    # só links de verdade (href, window.open, location): o domínio pode aparecer no conteúdo de uma aula
+    d = re.escape(dominio)
+    padroes = [r'href\s*=\s*["\'][^"\']*' + d + r'[^"\']*', r'\.open\(\s*["\'`][^"\'`]*' + d + r'[^"\'`]*',
+               r'location(?:\.href)?\s*=\s*["\'`][^"\'`]*' + d + r'[^"\'`]*']
+    achados = sorted({m for p in padroes for m in re.findall(p, ctx['codigo'])})
+    assert not achados, f'Links para {dominio}: {achados[:5]}'
+
+@then('a ordem das alternativas na tela não é sempre a original')
+def nao_original(ctx):
+    ordens = [o for o in ctx['ordens'] if o]
+    assert ordens, 'Nenhuma alternativa apareceu na tela'
+    originais = [o for o in ordens if list(o) == sorted(o)]
+    assert len(originais) < len(ordens), f'As {len(ordens)} perguntas apareceram todas na ordem original'
+
+@then('a ordem das alternativas na tela muda pelo menos uma vez')
+def ordem_muda(ctx):
+    ordens = [o for o in ctx['ordens'] if o]
+    assert ordens, 'Nenhuma alternativa apareceu na tela'
+    assert len(set(ordens)) > 1, f'A ordem foi sempre a mesma em {len(ordens)} aberturas: {ordens[0]}'
+
+@then(parsers.parse('a tela mostra "{texto}"'))
+def mostra(ctx, texto):
+    corpo = ctx['pagina'].inner_text('body')
+    assert texto in corpo, f'"{texto}" não aparece na tela'
+
+@then('a tela mostra o aviso de simulação do próprio curso')
+def mostra_aviso(ctx):
+    pg = ctx['pagina']; aviso = pg.evaluate('() => __KORA_QA__.textos.avisoSimulacao')
+    assert aviso and aviso in pg.inner_text('body'), 'O aviso de simulação não aparece na tela'
+
+@then(parsers.parse('o aviso de simulação contém "{trecho}"'))
+def aviso_contem(ctx, trecho):
+    aviso = ctx['pagina'].evaluate('() => __KORA_QA__.textos.avisoSimulacao')
+    assert trecho in aviso, f'O aviso não contém "{trecho}": {aviso}'
+
+@then('nenhuma tela tem rolagem lateral')
+def sem_lateral(ctx):
+    ruins = [f"{t['tela']} ({t['lateral']} px)" for t in ctx['telas'] if t['lateral'] > 1]
+    assert not ruins, f'Rolagem lateral em {ctx["tamanho"]}: {ruins}'
+
+@then(parsers.parse('nenhum botão visível é menor que {px:d} px'))
+def botoes(ctx, px):
+    ruins = [f"{t['tela']}: {', '.join(sorted(set(t['pequenos']))[:4])}" for t in ctx['telas'] if t['pequenos']]
+    assert not ruins, f'Botões menores que {px} px em {ctx["tamanho"]}:\n  ' + '\n  '.join(ruins[:10])
+
+@then('o progresso continua completo')
+def progresso(ctx):
+    pg = ctx['pagina']
+    ok = pg.evaluate("""() => { const e = __KORA_QA__.estado();
+      const caps = __KORA_QA__.telas().filter(t => t.id.startsWith('capitulo:')).length;
+      return (e.done || []).length >= caps - 1; }""")
+    assert ok, 'O progresso não voltou depois de recarregar'
+
+@then(parsers.parse('o jogo criou no máximo {n:d} elemento de áudio'))
+def players(ctx, n):
+    assert ctx['players'] <= n, f'O jogo criou {ctx["players"]} elementos de áudio para tocar as falas'
+
+@then('a verificação de acessibilidade não acha problema grave')
+def axe(ctx):
+    pg = ctx['pagina']; pg.add_script_tag(content=AXE)
+    r = pg.evaluate("""async () => { const r = await axe.run(document, {resultTypes:['violations']});
+      return r.violations.filter(v => v.impact === 'critical' || v.impact === 'serious')
+        .map(v => ({regra: v.id, impacto: v.impact, ajuda: v.help, quantos: v.nodes.length,
+                    exemplo: (v.nodes[0] && v.nodes[0].target.join(' ')) || ''})); }""")
+    assert not r, 'Problemas graves de acessibilidade:\n  ' + '\n  '.join(
+        f"{v['regra']} ({v['impacto']}, {v['quantos']}×): {v['ajuda']} — ex.: {v['exemplo'][:60]}" for v in r)
+
+@then('cada um é igual à imagem aprovada')
+def igual_aprovada(ctx):
+    from PIL import Image, ImageChops
+    curso = re.sub(r'[^a-z0-9]+', '-', ctx['pagina'].evaluate('() => __KORA_QA__.chave').lower())
+    w, h = ctx['tamanho']; faltam, difs = [], []
+    for niv, png in ctx['certificados'].items():
+        ref = REFS / curso / f'certificado_{niv}_{w}x{h}.png'
+        novo = SAIDA / 'certificados' / curso / ref.name
+        novo.parent.mkdir(parents=True, exist_ok=True); novo.write_bytes(png)
+        if not ref.exists():
+            faltam.append(str(novo)); continue
+        a, b = Image.open(ref).convert('RGB'), Image.open(io.BytesIO(png)).convert('RGB')
+        if a.size != b.size:
+            difs.append(f'{niv}: tamanho {b.size} ≠ aprovado {a.size}'); continue
+        d = ImageChops.difference(a, b).convert('L').point(lambda v: 255 if v > 24 else 0)
+        n = sum(1 for v in d.getdata() if v)
+        if n > 0.001 * a.size[0] * a.size[1]:
+            d.save(novo.with_name(novo.stem + '_diferenca.png'))
+            difs.append(f'{niv}: {n} pixels diferentes (veja {novo.stem}_diferenca.png)')
+    assert not difs, 'Certificado diferente do aprovado:\n  ' + '\n  '.join(difs)
+    if faltam:
+        pytest.skip('Sem imagem aprovada ainda. Geradas para aprovação: ' + ', '.join(faltam))

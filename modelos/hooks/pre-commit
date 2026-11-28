@@ -1,0 +1,6 @@
+#!/bin/sh
+# Copie para .git/hooks/pre-commit no repositório do curso (e dê permissão de execução).
+# Roda a etapa leitura (segundos) antes de cada commit. Para pular uma vez: git commit --no-verify
+KORA_QA="${KORA_QA:-../kora-qa}"
+python "$KORA_QA/kora.py" . --so leitura >/dev/null 2>&1 || {
+  echo "kora-qa: a etapa leitura falhou. Veja qa/saida/kora-qa/relatorio.md"; exit 1; }

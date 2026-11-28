@@ -1,0 +1,30 @@
+# Contrato do painel de testes — `window.__KORA_QA__` (versão 1)
+
+Todo curso da Kora expõe este objeto. Os testes do kora-qa só falam com ele, por
+isso servem a qualquer curso sem conhecer os nomes internos do jogo.
+
+- O aluno não vê nada: o painel não desenha, não toca som nem salva sozinho.
+- O jogo não depende dele: apagar o painel não muda o funcionamento.
+- Fica no fim do último `<script>`, depois que o jogo terminou de montar.
+- Mudou o formato? Sobe `contrato` e atualiza este documento e os passos.
+
+| Membro | O que devolve ou faz |
+|---|---|
+| `contrato` | número da versão deste contrato (`1`) |
+| `curso` | nome do curso, como no certificado |
+| `chave` | chave do `localStorage` (padrão `mg_<jogo>_v<n>`) |
+| `telas()` | lista `{id, titulo?}` de todas as telas que `irPara` abre: `inicio`, `menu`, `relampago`, `final`, `certificado`, `entrevista` e `capitulo:<n>` (ou `fase:<n>`, `projeto:<id>` — o que o curso tiver) |
+| `irPara(id)` | abre a tela, limpando a anterior como o próprio jogo faz (sem botão herdado, sem janela por cima) |
+| `progressoCompleto()` | marca tudo como concluído e salva |
+| `progressoZerado()` | apaga o progresso salvo |
+| `estado()` | cópia do progresso (`done` = lista do que foi concluído) |
+| `perguntas()` | todas as perguntas de prova, quiz, chefe e entrevista: `{origem, tipo, texto, opcoes:[texto], certa:<índice em opcoes>}` |
+| `opcoesNaTela()` | para a pergunta aberta agora, o índice original de cada botão, na ordem da tela |
+| `textos.avisoSimulacao`, `textos.parecerSimulacao` | os textos exatos da entrevista simulada |
+| `falas()` | chaves de todas as falas gravadas |
+| `tocar(chave)` | toca uma fala pelo player do jogo |
+| `certificado(nivel)` | elemento do certificado do nível, com nome fixo `Nome de Teste` |
+| `niveisCertificado()` | níveis que o curso emite (ex.: `['intermediario']`) |
+
+Cursos com projetos de portfólio acrescentam `projetos()` e `irPara('projeto:<id>')`
+quando os cenários de projeto entrarem (versão 2).

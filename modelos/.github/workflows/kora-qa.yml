@@ -1,0 +1,24 @@
+# Copie para .github/workflows/kora-qa.yml no repositório do curso.
+# Roda as etapas leitura e navegador a cada push e pull request.
+name: kora-qa
+on: [push, pull_request]
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: MarciaRCampos/kora-qa
+          path: .kora-qa
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r .kora-qa/requirements.txt && python -m playwright install --with-deps chromium
+      - run: python .kora-qa/kora.py . --ate navegador
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorio-kora-qa
+          path: qa/saida/kora-qa/
