@@ -146,8 +146,17 @@ def gera_certificados(ctx):
     pg.evaluate("() => __KORA_QA__.irPara('certificado')"); pg.wait_for_timeout(1500)
     imgs = {}
     for niv in pg.evaluate('() => __KORA_QA__.niveisCertificado()'):
+        # o certificado vai para um palco fora de qualquer área que rola, com a mesma largura
+        # que o jogo dá a ele: no celular deitado a área do certificado é mais baixa que ele
+        # e a foto saía cortada
         pg.evaluate("""n => { const box = document.getElementById('certBox') || document.body;
+          document.getElementById('kqaPalco')?.remove();
           box.innerHTML = ''; const el = __KORA_QA__.certificado(n); el.id = 'kqaCert'; box.append(el);
+          if (typeof kcAjusta === 'function') kcAjusta();
+          const r = el.getBoundingClientRect();                   // largura e posição exatas que o jogo dá
+          const palco = document.createElement('div'); palco.id = 'kqaPalco';
+          palco.style.cssText = `position:absolute;left:${r.left + scrollX}px;top:${(r.top % 1) + scrollY}px;width:${r.width}px;z-index:2147483647;margin:0;padding:0`;
+          document.body.append(palco); palco.append(el);
           if (typeof kcAjusta === 'function') kcAjusta(); }""", niv)
         pg.wait_for_timeout(400)
         cert = pg.locator('#kqaCert')
