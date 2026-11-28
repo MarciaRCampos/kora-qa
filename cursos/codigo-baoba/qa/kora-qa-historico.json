@@ -1,0 +1,51 @@
+[
+ {
+  "curso": "codigo-baoba",
+  "jogo": "/home/claude/codigo-baoba/index.html",
+  "quando": "28/11/2026 19:47",
+  "etapas": {
+   "leitura": {
+    "passaram": 5,
+    "falharam": 0,
+    "esperando": 0,
+    "falhas": [],
+    "esperas": [],
+    "ok": true,
+    "segundos": 7
+   },
+   "navegador": {
+    "passaram": 14,
+    "falharam": 0,
+    "esperando": 4,
+    "falhas": [],
+    "esperas": [
+     {
+      "cenario": "certificados em tamanho [1366x768]",
+      "motivo": "Sem imagem aprovada ainda. Geradas para aprovação: /home/claude/kora-qa/cursos/codigo-baoba/qa/saida/kora-qa/certificados/mg-codigo-baoba-v3/certificado_basico_1366x768.png, /home/claude/kora-qa/cursos/codigo-baoba/qa/saida/kora-qa/certificados/mg-codigo-baoba-v3/certificado_intermediario_1366x768.p"
+     },
+     {
+      "cenario": "certificados em tamanho [390x844]",
+      "motivo": "Sem imagem aprovada ainda. Geradas para aprovação: /home/claude/kora-qa/cursos/codigo-baoba/qa/saida/kora-qa/certificados/mg-codigo-baoba-v3/certificado_basico_390x844.png, /home/claude/kora-qa/cursos/codigo-baoba/qa/saida/kora-qa/certificados/mg-codigo-baoba-v3/certificado_intermediario_390x844.png"
+     },
+     {
+      "cenario": "certificados em tamanho [844x390]",
+      "motivo": "Sem imagem aprovada ainda. Geradas para aprovação: /home/claude/kora-qa/cursos/codigo-baoba/qa/saida/kora-qa/certificados/mg-codigo-baoba-v3/certificado_basico_844x390.png, /home/claude/kora-qa/cursos/codigo-baoba/qa/saida/kora-qa/certificados/mg-codigo-baoba-v3/certificado_intermediario_844x390.png"
+     },
+     {
+      "cenario": "certificados em tamanho [740x360]",
+      "motivo": "Sem imagem aprovada ainda. Geradas para aprovação: /home/claude/kora-qa/cursos/codigo-baoba/qa/saida/kora-qa/certificados/mg-codigo-baoba-v3/certificado_basico_740x360.png, /home/claude/kora-qa/cursos/codigo-baoba/qa/saida/kora-qa/certificados/mg-codigo-baoba-v3/certificado_intermediario_740x360.png"
+     }
+    ],
+    "ok": true,
+    "segundos": 105
+   },
+   "completa": {
+    "ok": true,
+    "passaram": 1,
+    "falharam": 0,
+    "falhas": [],
+    "segundos": 1473
+   }
+  }
+ }
+]

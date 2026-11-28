@@ -112,7 +112,8 @@ with sync_playwright() as p:
             pg, f, errs, dls = nova()
             f.evaluate("abrirMapa(); abrirRelampago()"); pg.wait_for_timeout(500); f.click('#rlok'); pg.wait_for_timeout(500)
             for _ in range(3):
-                bt = f.locator('#painel .op').first
+                r = f.evaluate("RL && RL.banco[RL.i] ? RL.banco[RL.i].r : -1")   # alternativas sorteadas: clica pelo índice original
+                bt = f.locator(f'#painel .op[data-k="{r}"]')
                 if bt.count(): bt.click(); pg.wait_for_timeout(700)
             f.evaluate("fimRelampago()"); pg.wait_for_timeout(600)
             cod = f.inner_text('#rlcod').strip()

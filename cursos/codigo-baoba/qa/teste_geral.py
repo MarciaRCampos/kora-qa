@@ -40,7 +40,7 @@ with sync_playwright() as p:
     ok(pg.is_visible('#pvfazer'), f'{tag}: prova rápida não apareceu'); hs('prova')
     pg.click('#pvfazer'); pg.wait_for_timeout(500)
     for q in range(5):
-      r=pg.evaluate(f"PROVAS[1][{q}].r"); pg.keyboard.press(str(r+1)); pg.wait_for_timeout(500)
+      r=pg.evaluate(f"PROVAS[1][{q}].r"); pos=pg.evaluate("r=>[...document.querySelectorAll('#painel .op')].findIndex(b=>+b.dataset.k===r)+1", r); pg.keyboard.press(str(pos))  # alternativas sorteadas: tecla = posição do índice original; pg.wait_for_timeout(500)
       pg.keyboard.press('Enter'); pg.wait_for_timeout(500)
     pg.wait_for_timeout(800)
     ok(pg.evaluate("!!S.feitos[1]"), f'{tag}: prova rápida com 5 acertos não concluiu o capítulo'); hs('prova_fim')
