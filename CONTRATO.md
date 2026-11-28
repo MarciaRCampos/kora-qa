@@ -23,7 +23,7 @@ isso servem a qualquer curso sem conhecer os nomes internos do jogo.
 | `textos.avisoSimulacao`, `textos.parecerSimulacao` | os textos exatos da entrevista simulada |
 | `falas()` | chaves de todas as falas gravadas |
 | `tocar(chave)` | toca uma fala pelo player do jogo |
-| `certificado(nivel)` | elemento do certificado do nível, com nome fixo `Nome de Teste` |
+| `certificado(nivel)` | elemento do certificado do nível, com nome fixo `Nome de Teste` e dados de teste completos: nos níveis que pedem projeto, projetos fictícios (2 no Avançado, 3 no Portfólio completo), para a foto mostrar a lista de projetos |
 | `niveisCertificado()` | níveis que o curso emite (ex.: `['intermediario']`) |
 
 Cursos com projetos de portfólio acrescentam `projetos()` e `irPara('projeto:<id>')`
