@@ -12,6 +12,7 @@ Cópia dos testes próprios do Pulsar, ajustada para rodar de qualquer pasta (se
 |---|---|---|
 | `checar.py` | `pulsar_qa/checar.py` | verificador do curso (provas, quizzes, resumos, chaves de áudio, dicas, console) |
 | `teste_guia_tela.py` | `guia/tela.py` | as 11 aulas guiadas nos 4 tamanhos |
+| `teste_aula_guiada_sair.py` | novo (29/11/2026) | Esc e Voltar no meio da digitação da aula guiada: console limpo e volta ao diário |
 | `teste_site.py` | `tsf_pasta.py` | final, certificado, baixar/copiar/compartilhar, LinkedIn e próxima missão dentro da cópia do site (Chromium e WebKit) |
 | `teste_botoes.py` | `test_botoes.py` | clica em todos os botões, abertura, Som/M, Esc, Voltar |
 | `teste_jogo_inteiro.py` | `test_fin.py` | joga os 3 projetos do início ao fim e recarrega |

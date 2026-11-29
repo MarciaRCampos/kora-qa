@@ -21,10 +21,10 @@ with sync_playwright() as p:
         for n in NIVEIS:
             pg.evaluate("""n => { const box = document.querySelector('[data-kora-qa="certificado"]') || document.getElementById('certBox') || document.body;
               document.getElementById('kqaPalco')?.remove(); box.innerHTML = '';
-              const el = __KORA_QA__.certificado(n); el.id = 'kqaCert'; box.append(el);
+              const el = __KORA_QA__.certificado(n); el.id = 'kqaCert'; box.append(el); if (typeof kcAjusta === 'function') kcAjusta();
               const r = el.getBoundingClientRect(); const palco = document.createElement('div'); palco.id = 'kqaPalco';
               palco.style.cssText = `position:absolute;left:${r.left + scrollX}px;top:${(r.top % 1) + scrollY}px;width:${r.width}px;z-index:2147483647;margin:0;padding:0`;
-              document.body.append(palco); palco.append(el); }""", n)
+              document.body.append(palco); palco.append(el); if (typeof kcAjusta === 'function') kcAjusta(); }""", n)
             pg.wait_for_timeout(500)
             c = pg.locator('#kqaCert'); c.scroll_into_view_if_needed()
             c.screenshot(path=str(DEST / f'certificado_{n}_{w}x{h}.png'), animations='disabled')

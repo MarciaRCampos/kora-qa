@@ -6,7 +6,7 @@ QA="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 : "${KORA_JOGO:?Defina KORA_JOGO com o caminho do HTML do Pulsar}"
 export KORA_JOGO="$(cd "$(dirname "$KORA_JOGO")" && pwd)/$(basename "$KORA_JOGO")"
 if [ -n "${KORA_ARQUIVOS:-}" ]; then export KORA_ARQUIVOS="$(cd "$KORA_ARQUIVOS" && pwd)"; fi
-RAPIDO="checar teste_guia_tela teste_site"
+RAPIDO="checar teste_guia_tela teste_aula_guiada_sair teste_site"
 TUDO="$RAPIDO teste_botoes teste_jogo_inteiro"
 falhou=0
 for t in $([ "${1:-rapido}" = tudo ] && echo "$TUDO" || echo "$RAPIDO"); do
