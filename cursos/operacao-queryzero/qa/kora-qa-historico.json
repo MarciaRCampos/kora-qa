@@ -1,0 +1,16 @@
+[
+ {
+  "curso": "operacao-queryzero",
+  "jogo": "/home/claude/queryzero/dist/operacao-queryzero.html",
+  "quando": "28/11/2026 21:19",
+  "etapas": {
+   "audio": {
+    "ok": true,
+    "passaram": 1,
+    "falharam": 0,
+    "falhas": [],
+    "segundos": 210
+   }
+  }
+ }
+]

@@ -1,0 +1,41 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Simulação do site</title>
+<style>html,body{margin:0;height:100%;background:#000}iframe{position:fixed;inset:0;width:100%;height:100%;border:0}</style></head>
+<body><script>
+// Imita src/routes/jogar.$slug.tsx + src/lib/storage-shim.ts do site Kora EduTech (Lovable)
+const q=new URLSearchParams(location.search);
+const jogo=q.get('jogo'); const nome=q.has('nome')?q.get('nome'):null;
+window.__posts=[]; window.__popups=[];
+let prog=JSON.parse(sessionStorage.getItem('prog_'+jogo)||'{}');
+window.addEventListener('message',e=>{const d=e.data;
+  if(d&&d.type==='mg-progresso'){prog=d.data;sessionStorage.setItem('prog_'+jogo,JSON.stringify(prog));}
+  else if(d&&d.origem==='kora-edutech'){window.__posts.push(d);}});
+const esc=v=>JSON.stringify(v).replace(/</g,"\\u003c");
+function buildShim(initial,o){let g=`window.__MESTRES_GRIOTS__={completo:${o.completo?"true":"false"}`;
+ if(typeof o.nome==="string")g+=`,nome:${esc(o.nome.trim())}`;
+ if(o.videosBase)g+=`,videosBase:${esc(o.videosBase)}`; if(q.get("verif"))g+=`,verificacaoUrl:${esc(q.get("verif"))}`; g+=`};`;
+ return `<script>${g}(function(){
+function mk(d,notify){var s=Object.create(null);for(var k in d)s[k]=String(d[k]);
+function snap(){var o={};for(var k in s)o[k]=s[k];return o}
+function ch(){if(notify){try{parent.postMessage({type:"mg-progresso",data:snap()},"*")}catch(e){}}}
+var api={getItem:function(k){k=String(k);return k in s?s[k]:null},
+setItem:function(k,v){s[String(k)]=String(v);ch()},
+removeItem:function(k){delete s[String(k)];ch()},
+clear:function(){for(var k in s)delete s[k];ch()},
+key:function(i){var ks=Object.keys(s);return i>=0&&i<ks.length?ks[i]:null}};
+Object.defineProperty(api,"length",{get:function(){return Object.keys(s).length}});
+return api}
+var ls=mk(${esc(initial)},true),ss=mk({},false);
+try{Object.defineProperty(window,"localStorage",{configurable:true,get:function(){return ls}})}catch(e){}
+try{Object.defineProperty(window,"sessionStorage",{configurable:true,get:function(){return ss}})}catch(e){}
+})();<\/script>`;}
+fetch(jogo).then(r=>r.text()).then(html=>{
+  const shim=buildShim(prog,{completo:true,nome,videosBase:location.origin+'/videos/'});
+  const m=html.match(/<head[^>]*>/i); const i=m.index+m[0].length;
+  const out=html.slice(0,i)+shim+html.slice(i);
+  const f=document.createElement('iframe'); f.id='jogo';
+  f.setAttribute('sandbox','allow-scripts allow-forms allow-popups allow-modals allow-downloads'+(q.get('sb')==='novo'?' allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation':''));
+  if(q.get('fs')!=='nao'){ f.setAttribute('allow','fullscreen'); f.setAttribute('allowfullscreen',''); }
+  f.src=URL.createObjectURL(new Blob([out],{type:'text/html'}));
+  document.body.appendChild(f);
+});
+</script></body></html>
