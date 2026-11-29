@@ -82,5 +82,58 @@
     "segundos": 77
    }
   }
+ },
+ {
+  "curso": "operacao-queryzero-avancado",
+  "jogo": "/home/claude/queryzero/dist/operacao-queryzero-avancado.html",
+  "quando": "29/11/2026 07:51",
+  "etapas": {
+   "leitura": {
+    "passaram": 5,
+    "falharam": 0,
+    "esperando": 0,
+    "falhas": [],
+    "esperas": [],
+    "ok": true,
+    "segundos": 6
+   },
+   "navegador": {
+    "passaram": 17,
+    "falharam": 0,
+    "esperando": 0,
+    "falhas": [],
+    "esperas": [],
+    "nao_se_aplica": 1,
+    "pulos": [
+     {
+      "cenario": "a ordem das alternativas é sorteada no modo relâmpago",
+      "motivo": "Não se aplica: o modo relâmpago deste curso não tem alternativas"
+     }
+    ],
+    "ok": true,
+    "segundos": 98
+   },
+   "completa": {
+    "ok": true,
+    "passaram": 1,
+    "falharam": 0,
+    "falhas": [],
+    "segundos": 922
+   }
+  }
+ },
+ {
+  "curso": "operacao-queryzero-avancado",
+  "jogo": "/home/claude/queryzero/dist/operacao-queryzero-avancado.html",
+  "quando": "29/11/2026 08:08",
+  "etapas": {
+   "audio": {
+    "ok": true,
+    "passaram": 1,
+    "falharam": 0,
+    "falhas": [],
+    "segundos": 74
+   }
+  }
  }
 ]

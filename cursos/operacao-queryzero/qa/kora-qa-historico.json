@@ -94,5 +94,70 @@
     "segundos": 227
    }
   }
+ },
+ {
+  "curso": "operacao-queryzero",
+  "jogo": "/home/claude/queryzero/dist/operacao-queryzero.html",
+  "quando": "29/11/2026 07:26",
+  "etapas": {
+   "leitura": {
+    "passaram": 5,
+    "falharam": 0,
+    "esperando": 0,
+    "falhas": [],
+    "esperas": [],
+    "ok": true,
+    "segundos": 8
+   },
+   "navegador": {
+    "passaram": 14,
+    "falharam": 0,
+    "esperando": 0,
+    "falhas": [],
+    "esperas": [],
+    "nao_se_aplica": 4,
+    "pulos": [
+     {
+      "cenario": "a ordem das alternativas muda na entrevista",
+      "motivo": "Não se aplica: o curso não tem entrevista simulada — a entrevista simulada fica só no Avançado (decisão da Márcia)"
+     },
+     {
+      "cenario": "a ordem das alternativas é sorteada no modo relâmpago",
+      "motivo": "Não se aplica: o modo relâmpago deste curso não tem alternativas"
+     },
+     {
+      "cenario": "a tela diz que é simulação",
+      "motivo": "Não se aplica: o curso não tem entrevista simulada — a entrevista simulada fica só no Avançado (decisão da Márcia)"
+     },
+     {
+      "cenario": "o aviso diz que não é processo seletivo",
+      "motivo": "Não se aplica: o curso não tem entrevista simulada — a entrevista simulada fica só no Avançado (decisão da Márcia)"
+     }
+    ],
+    "ok": true,
+    "segundos": 110
+   },
+   "completa": {
+    "ok": true,
+    "passaram": 1,
+    "falharam": 0,
+    "falhas": [],
+    "segundos": 1179
+   }
+  }
+ },
+ {
+  "curso": "operacao-queryzero",
+  "jogo": "/home/claude/queryzero/dist/operacao-queryzero.html",
+  "quando": "29/11/2026 07:47",
+  "etapas": {
+   "audio": {
+    "ok": true,
+    "passaram": 1,
+    "falharam": 0,
+    "falhas": [],
+    "segundos": 225
+   }
+  }
  }
 ]
