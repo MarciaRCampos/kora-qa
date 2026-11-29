@@ -15,7 +15,7 @@ Cópia dos testes próprios do Pulsar, ajustada para rodar de qualquer pasta (se
 | `teste_site.py` | `tsf_pasta.py` | final, certificado, baixar/copiar/compartilhar, LinkedIn e próxima missão dentro da cópia do site (Chromium e WebKit) |
 | `teste_botoes.py` | `test_botoes.py` | clica em todos os botões, abertura, Som/M, Esc, Voltar |
 | `teste_jogo_inteiro.py` | `test_fin.py` | joga os 3 projetos do início ao fim e recarrega |
-| `fotos_certificados.py` | novo | fotos dos 4 níveis do template × 4 tamanhos, só para conferir (não aprova nada) |
+| `fotos_certificados.py` | novo | fotos dos 2 níveis que o Pulsar emite (Avançado e Portfólio completo) × 4 tamanhos, só para conferir (não aprova nada) |
 
 ## Rodar
 

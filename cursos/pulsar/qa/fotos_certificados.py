@@ -1,16 +1,14 @@
-"""Fotos do certificado nos 4 níveis do template × 4 tamanhos de tela, para a Márcia conferir (não aprova nada).
-
-O Pulsar emite só Avançado e Portfólio completo; Básico e Intermediário saem aqui só para comparar com a prévia
-aprovada do template. Dados de teste do painel (__KORA_QA__.certificado): nome "Nome de Teste", projetos
+"""Fotos do certificado nos níveis que o Pulsar emite (Avançado e Portfólio completo, lidos de
+__KORA_QA__.niveisCertificado()) × 4 tamanhos de tela, para a Márcia conferir (não aprova nada). Dados de teste do painel (__KORA_QA__.certificado): nome "Nome de Teste", projetos
 fictícios (2 no Avançado, 3 no Portfólio completo). Mesmo palco do passo de certificado do kora-qa.
-Uso: KORA_JOGO=<html> python3 qa/fotos_certificados.py   → SAIDA/certificados-4niveis/
+Uso: KORA_JOGO=<html> python3 qa/fotos_certificados.py   → SAIDA/certificados/
 """
 from playwright.sync_api import sync_playwright
 from ambiente import URL, SAIDA, site
-NIVEIS = ['basico', 'intermediario', 'avancado', 'portfolio']
 TAMANHOS = [(1366, 768), (390, 844), (844, 390), (740, 360)]
-DEST = SAIDA / 'certificados-4niveis'; DEST.mkdir(parents=True, exist_ok=True)
+DEST = SAIDA / 'certificados'; DEST.mkdir(parents=True, exist_ok=True)
 erros = []
+NIVEIS = []
 with sync_playwright() as p:
     b = p.chromium.launch(args=['--mute-audio'])
     for w, h in TAMANHOS:
@@ -18,9 +16,10 @@ with sync_playwright() as p:
         pg.on('pageerror', lambda e: erros.append(str(e)[:150]))
         pg.add_init_script("try{localStorage.setItem('mg_pulsar_abertura_v1','1')}catch(e){};" + site())
         pg.goto(URL); pg.wait_for_timeout(1500)
+        NIVEIS[:] = pg.evaluate('__KORA_QA__.niveisCertificado()')
         pg.evaluate("() => { __KORA_QA__.progressoCompleto(); __KORA_QA__.irPara('certificado'); }"); pg.wait_for_timeout(1500)
         for n in NIVEIS:
-            pg.evaluate("""n => { const box = document.getElementById('certBox') || document.body;
+            pg.evaluate("""n => { const box = document.querySelector('[data-kora-qa="certificado"]') || document.getElementById('certBox') || document.body;
               document.getElementById('kqaPalco')?.remove(); box.innerHTML = '';
               const el = __KORA_QA__.certificado(n); el.id = 'kqaCert'; box.append(el);
               const r = el.getBoundingClientRect(); const palco = document.createElement('div'); palco.id = 'kqaPalco';

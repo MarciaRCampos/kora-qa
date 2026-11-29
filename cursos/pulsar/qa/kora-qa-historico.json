@@ -12,5 +12,19 @@
     "segundos": 490
    }
   }
+ },
+ {
+  "curso": "pulsar",
+  "jogo": "/home/claude/pulsar_site/pulsar-pasta.html",
+  "quando": "29/11/2026 06:35",
+  "etapas": {
+   "completa": {
+    "ok": true,
+    "passaram": 1,
+    "falharam": 0,
+    "falhas": [],
+    "segundos": 507
+   }
+  }
  }
 ]
