@@ -185,7 +185,13 @@ def gera_certificados(ctx):
           palco.style.cssText = `position:absolute;left:${r.left + scrollX}px;top:${(r.top % 1) + scrollY}px;width:${r.width}px;z-index:2147483647;margin:0;padding:0`;
           document.body.append(palco); palco.append(el);
           if (typeof kcAjusta === 'function') kcAjusta(); }""", niv)
-        pg.wait_for_timeout(400)
+        # foto só depois de as fontes e imagens do certificado carregarem: antes disso a
+        # foto oscilava perto do limite (Missão Commit, 29/11: 169 pontos contra 162)
+        pg.evaluate("""async () => { await document.fonts.ready;
+          await Promise.all([...document.querySelectorAll('#kqaCert img')].map(i => i.complete ? 0 :
+            new Promise(r => { i.onload = i.onerror = r; })));
+          await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); }""")
+        pg.wait_for_timeout(200)
         cert = pg.locator('#kqaCert')
         cert.scroll_into_view_if_needed()
         imgs[niv] = cert.screenshot(animations='disabled',
