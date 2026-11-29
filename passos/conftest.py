@@ -171,7 +171,7 @@ def toca_falas(ctx, n):
 def gera_certificados(ctx):
     pg = ctx['pagina']
     pg.evaluate("() => __KORA_QA__.irPara('certificado')"); pg.wait_for_timeout(1500)
-    imgs = {}
+    imgs, geo = {}, {}
     for niv in pg.evaluate('() => __KORA_QA__.niveisCertificado()'):
         # o certificado vai para um palco fora de qualquer área que rola, com a mesma largura
         # que o jogo dá a ele: no celular deitado a área do certificado é mais baixa que ele
@@ -194,9 +194,11 @@ def gera_certificados(ctx):
         pg.wait_for_timeout(200)
         cert = pg.locator('#kqaCert')
         cert.scroll_into_view_if_needed()
+        geo.setdefault(niv, pg.evaluate(GEOMETRIA))
         imgs[niv] = cert.screenshot(animations='disabled',
             mask=[pg.locator('#kqaCert .meta'), pg.locator('#kqaCert .verif')])
     ctx['certificados'] = imgs
+    ctx['geometria'] = geo
 
 
 @given('o dicionário do curso')
@@ -206,6 +208,26 @@ def dicionario(ctx):
         pytest.fail('O painel não tem dicionario() (regra dos três nomes, CONTRATO.md)')
     ctx['dic'] = pg.evaluate('() => __KORA_QA__.dicionario()')
     ctx['textos'] = pg.evaluate('() => __KORA_QA__.textosEmOrdem()')
+
+
+# Caixas das partes do certificado (classes do claude/certificado-template.md, obrigatório
+# em todos os cursos). Mede o que transborda da moldura ou encosta em outra parte.
+GEOMETRIA = """() => { const c = document.getElementById('kqaCert'); const r = e => e && e.getBoundingClientRect();
+  const fr = r(c.querySelector('.frame')); const q = s => [...c.querySelectorAll(s)];
+  const partes = ['.logo','.kicker','.nome','.curso','.meta','.bloco','.ass .sig','.ass .linha','.verif','.livre']
+    .flatMap(s => q(s).map((e, i) => ({s: s + (i ? '#' + i : ''), b: r(e)})));
+  // .livre ocupa a largura toda com o texto centralizado: dela só conta a altura
+  const fora = partes.filter(p => p.b.width && (p.b.top < fr.top - 1 || p.b.bottom > fr.bottom + 1 ||
+    (p.s !== '.livre' && (p.b.left < fr.left - 1 || p.b.right > fr.right + 1)))).map(p => p.s);
+  const toca = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+  const sobre = [];
+  for (let i = 0; i < partes.length; i++) for (let j = i + 1; j < partes.length; j++) {
+    const a = partes[i], b = partes[j];
+    // .livre fica centralizada: só encosta se cruzar a faixa do meio, onde está o texto
+    const meio = x => x.s === '.livre' ? {left: x.b.left + x.b.width * 0.3, right: x.b.right - x.b.width * 0.3, top: x.b.top, bottom: x.b.bottom} : x.b;
+    if (a.b.width && b.b.width && toca(meio(a), meio(b)) && !(a.s.startsWith('.ass') && b.s.startsWith('.ass')))
+      sobre.push(a.s + ' × ' + b.s); }
+  return {fora, sobre}; }"""
 
 
 # ── Então ─────────────────────────────────────────────────────────────────────
@@ -383,3 +405,10 @@ def dic_abre(ctx):
     corpo = pg.inner_text('body').casefold()
     faltam = [t['oficial'] for t in ctx['dic'] if t['oficial'].casefold() not in corpo]
     assert not faltam, f'Termos que não aparecem na tela do dicionário: {faltam[:10]}'
+
+
+@then('nada sai da moldura nem encosta em outra parte')
+def cert_cabe(ctx):
+    ruins = [f"{niv}: fora da moldura {g['fora']}" for niv, g in ctx['geometria'].items() if g['fora']]
+    ruins += [f"{niv}: sobreposição {g['sobre']}" for niv, g in ctx['geometria'].items() if g['sobre']]
+    assert not ruins, f'Certificado transbordando em {ctx["tamanho"]}:\n  ' + '\n  '.join(ruins)

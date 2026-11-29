@@ -7,7 +7,8 @@ Funcionalidade: Certificado igual ao aprovado
   Esquema do Cenário: Certificados em <tamanho>
     Dado que o curso foi aberto com o progresso completo na tela <tamanho>
     Quando cada nível de certificado do curso é gerado
-    Então cada um é igual à imagem aprovada
+    Então nada sai da moldura nem encosta em outra parte
+    E cada um é igual à imagem aprovada
 
     Exemplos:
       | tamanho  |
