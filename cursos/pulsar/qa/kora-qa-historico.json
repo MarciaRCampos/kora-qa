@@ -1,0 +1,16 @@
+[
+ {
+  "curso": "pulsar",
+  "jogo": "/home/claude/pulsar_site/pulsar-pasta.html",
+  "quando": "28/11/2026 21:19",
+  "etapas": {
+   "completa": {
+    "ok": true,
+    "passaram": 1,
+    "falharam": 0,
+    "falhas": [],
+    "segundos": 490
+   }
+  }
+ }
+]

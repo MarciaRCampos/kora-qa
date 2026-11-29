@@ -1,0 +1,6 @@
+{
+  "jogo": "../../../pulsar_site/pulsar-pasta.html",
+  "referencias": "qa/referencias",
+  "completa": ["KORA_ARQUIVOS=../../../pulsar_site/site/jogos/pulsar bash qa/rodar.sh tudo"],
+  "audio": []
+}
