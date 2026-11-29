@@ -37,6 +37,7 @@ def config(alvo: Path):
 def etapa_pytest(nome, cfg, saida):
     xml = saida / f'{nome}.xml'
     env = dict(os.environ, KORA_JOGO=cfg['jogo'], KORA_SAIDA=str(saida),
+               KORA_EXCECOES=json.dumps(cfg.get('excecoes', {}), ensure_ascii=False),
                KORA_REFS=str(Path(cfg['pasta']) / cfg.get('referencias', 'qa/referencias')))
     r = subprocess.run([sys.executable, '-m', 'pytest', '-q', '-m', nome, '-p', 'no:cacheprovider',
                         f'--junitxml={xml}', '-o', 'junit_family=xunit1'],
@@ -60,7 +61,12 @@ def etapa_pytest(nome, cfg, saida):
                 msg = (f.get('message') or '').split('\nassert ')[0].replace('AssertionError: ', '')
                 res['falhas'].append({'cenario': nome_c, 'motivo': ' '.join(msg.split())[:400]})
             elif s is not None:
-                res['esperando'] += 1; res['esperas'].append({'cenario': nome_c, 'motivo': (s.get('message') or '')[:300]})
+                msg = (s.get('message') or '').replace('Skipped: ', '')
+                if 'Não se aplica' in msg:
+                    res['nao_se_aplica'] = res.get('nao_se_aplica', 0) + 1
+                    res.setdefault('pulos', []).append({'cenario': nome_c, 'motivo': msg[:300]})
+                else:
+                    res['esperando'] += 1; res['esperas'].append({'cenario': nome_c, 'motivo': msg[:300]})
             else:
                 res['passaram'] += 1
     res['ok'] = r.returncode in (0, 5) and res['falharam'] == 0
@@ -107,12 +113,15 @@ def relatorio(atual, regressoes, arq):
         else:
             txt = ('✅' if r['ok'] else '❌') + f' {r.get("passaram",0)} passaram · {r.get("falharam",0)} falharam'
             if r.get('esperando'): txt += f' · {r["esperando"]} esperando aprovação'
+            if r.get('nao_se_aplica'): txt += f' · {r["nao_se_aplica"]} não se aplicam'
         L.append(f'| {e} | {txt} |')
     if regressoes:
         L += ['', '## ⚠️ Regressão', ''] + [f'- {x}' for x in regressoes]
     for e, r in atual['etapas'].items():
         if r.get('falhas'):
             L += ['', f'## Falhas — {e}', ''] + [f'- **{f["cenario"]}** — {f["motivo"]}' for f in r['falhas']]
+        if r.get('pulos'):
+            L += ['', f'## Não se aplicam a este curso — {e}', ''] + [f'- **{f["cenario"]}** — {f["motivo"]}' for f in r['pulos']]
         if r.get('esperas'):
             L += ['', f'## Esperando aprovação — {e}', ''] + [f'- **{f["cenario"]}** — {f["motivo"]}' for f in r['esperas']]
     arq.write_text('\n'.join(L) + '\n', encoding='utf-8')

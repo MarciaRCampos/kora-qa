@@ -56,7 +56,8 @@ da execução e copie as fotos de `certificados/` para a pasta `github/`.
 2. Criar `kora-qa.json` na raiz do repositório do curso:
    ```json
    {"jogo": "index.html", "referencias": "qa/referencias",
-    "completa": ["bash qa/rodar.sh"], "audio": []}
+    "completa": ["bash qa/rodar.sh"], "audio": [],
+    "excecoes": {"entrevista": "motivo, se o curso não tiver entrevista simulada"}}
    ```
 3. Copiar `modelos/.github/workflows/kora-qa.yml` e `modelos/hooks/pre-commit`.
 

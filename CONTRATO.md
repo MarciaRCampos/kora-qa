@@ -14,6 +14,7 @@ isso servem a qualquer curso sem conhecer os nomes internos do jogo.
 | `curso` | nome do curso, como no certificado |
 | `chave` | chave do `localStorage` (padrão `mg_<jogo>_v<n>`) |
 | `telas()` | lista `{id, titulo?}` de todas as telas que `irPara` abre: `inicio`, `menu`, `relampago`, `final`, `certificado`, `entrevista` e `capitulo:<n>` (ou `fase:<n>`, `projeto:<id>` — o que o curso tiver) |
+| `telas()` (exceções) | curso sem entrevista simulada por decisão da Márcia não lista `entrevista` e registra o motivo no `kora-qa.json` (`"excecoes": {"entrevista": "<motivo>"}`), senão o cenário falha; curso sem modo relâmpago não lista `relampago`. Os cenários dessas telas passam a "não se aplica". Opcional: `entrevista:pergunta`, que abre direto a primeira pergunta da entrevista com as alternativas na tela (use quando a entrevista não tem cartão de aviso com o botão `#next`) |
 | `irPara(id)` | abre a tela, limpando a anterior como o próprio jogo faz (sem botão herdado, sem janela por cima) |
 | `progressoCompleto()` | marca tudo como concluído e salva |
 | `progressoZerado()` | apaga o progresso salvo |
@@ -24,6 +25,7 @@ isso servem a qualquer curso sem conhecer os nomes internos do jogo.
 | `falas()` | chaves de todas as falas gravadas |
 | `tocar(chave)` | toca uma fala pelo player do jogo |
 | `certificado(nivel)` | elemento do certificado do nível, com nome fixo `Nome de Teste` e dados de teste completos: nos níveis que pedem projeto, projetos fictícios (2 no Avançado, 3 no Portfólio completo), para a foto mostrar a lista de projetos |
+| marca `data-kora-qa="certificado"` | no elemento da página onde o jogo mostra o certificado (a "moldura"). A foto do teste usa a largura e a posição que o certificado tem ali. Sem a marca, o teste procura `#certBox` e, por último, usa a página inteira, o que pode deixar a foto mais larga que no jogo |
 | `niveisCertificado()` | níveis que o curso emite (ex.: `['intermediario']`) |
 
 Cursos com projetos de portfólio acrescentam `projetos()` e `irPara('projeto:<id>')`

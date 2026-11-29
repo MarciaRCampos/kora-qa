@@ -78,9 +78,34 @@ def codigo(ctx): ctx['codigo'] = JOGO.read_text(encoding='utf-8')
 
 
 # ── Quando ────────────────────────────────────────────────────────────────────
+def _telas(pg):
+    return set(pg.evaluate('() => __KORA_QA__.telas().map(t => t.id)'))
+
+EXCECOES = json.loads(os.environ.get('KORA_EXCECOES') or '{}')   # "excecoes" do kora-qa.json do curso
+
+def _exige_entrevista(pg):
+    # curso sem entrevista por decisão da Márcia (ex.: QueryZero grátis) não lista a tela,
+    # e a exceção precisa estar escrita no kora-qa.json, com o motivo
+    if 'entrevista' not in _telas(pg):
+        motivo = EXCECOES.get('entrevista')
+        if not motivo:
+            pytest.fail('O painel não lista a entrevista e o kora-qa.json do curso não registra a exceção '
+                        '("excecoes": {"entrevista": "<motivo>"})')
+        pytest.skip(f'Não se aplica: o curso não tem entrevista simulada — {motivo}')
+
+def _abre_pergunta_entrevista(pg):
+    # o painel pode abrir direto a primeira pergunta; senão, passa pelo cartão de aviso
+    if 'entrevista:pergunta' in _telas(pg):
+        pg.evaluate("() => __KORA_QA__.irPara('entrevista:pergunta')"); pg.wait_for_timeout(300)
+        return
+    pg.evaluate("() => __KORA_QA__.irPara('entrevista')"); pg.wait_for_timeout(250)
+    pg.evaluate("() => { const b = document.querySelector('#next:not(.hide)'); if (b) b.click(); }")
+    pg.wait_for_timeout(250)
+
 @when('o aluno abre a entrevista')
 def abre_entrevista(ctx):
-    pg = ctx['pagina']; pg.evaluate("() => __KORA_QA__.irPara('entrevista')"); pg.wait_for_timeout(600)
+    pg = ctx['pagina']; _exige_entrevista(pg)
+    pg.evaluate("() => __KORA_QA__.irPara('entrevista')"); pg.wait_for_timeout(600)
 
 @when(parsers.parse('o aluno abre a tela "{tela}"'))
 def abre_tela(ctx, tela):
@@ -88,23 +113,25 @@ def abre_tela(ctx, tela):
 
 @when(parsers.parse('o aluno abre a mesma pergunta {n:d} vezes'))
 def mesma_pergunta(ctx, n):
-    pg = ctx['pagina']
+    pg = ctx['pagina']; _exige_entrevista(pg)
     ordens = []
     for _ in range(n):
-        pg.evaluate("() => __KORA_QA__.irPara('entrevista')"); pg.wait_for_timeout(250)
-        # a entrevista abre com um cartão de aviso; o botão de avanço leva à pergunta
-        pg.evaluate("() => { const b = document.querySelector('#next:not(.hide)'); if (b) b.click(); }")
-        pg.wait_for_timeout(250)
+        _abre_pergunta_entrevista(pg)
         ordens.append(tuple(pg.evaluate('() => __KORA_QA__.opcoesNaTela()')))
     ctx['ordens'] = ordens
 
 @when(parsers.parse('o aluno abre o modo relâmpago {n:d} vezes'))
 def relampago_n(ctx, n):
     pg = ctx['pagina']; ordens = []
+    if 'relampago' not in _telas(pg):
+        pytest.skip('Não se aplica: o curso não tem modo relâmpago')
     for _ in range(n):
         pg.evaluate("() => __KORA_QA__.irPara('relampago')"); pg.wait_for_timeout(400)
         ordens.append(tuple(pg.evaluate('() => __KORA_QA__.opcoesNaTela()')))
     pg.evaluate("() => __KORA_QA__.irPara('menu')")
+    if not any(ordens):
+        # ex.: no QueryZero o relâmpago é escrever SQL com tempo, sem alternativas
+        pytest.skip('Não se aplica: o modo relâmpago deste curso não tem alternativas')
     ctx['ordens'] = ordens
 
 @when('o aluno passa por todas as telas do curso')
@@ -149,7 +176,7 @@ def gera_certificados(ctx):
         # o certificado vai para um palco fora de qualquer área que rola, com a mesma largura
         # que o jogo dá a ele: no celular deitado a área do certificado é mais baixa que ele
         # e a foto saía cortada
-        pg.evaluate("""n => { const box = document.getElementById('certBox') || document.body;
+        pg.evaluate("""n => { const box = document.querySelector('[data-kora-qa="certificado"]') || document.getElementById('certBox') || document.body;
           document.getElementById('kqaPalco')?.remove();
           box.innerHTML = ''; const el = __KORA_QA__.certificado(n); el.id = 'kqaCert'; box.append(el);
           if (typeof kcAjusta === 'function') kcAjusta();
