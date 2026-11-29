@@ -1,0 +1,79 @@
+[
+ {
+  "curso": "pulsar",
+  "jogo": "/home/claude/pulsar_site/pulsar-pasta.html",
+  "quando": "28/11/2026 21:19",
+  "etapas": {
+   "completa": {
+    "ok": true,
+    "passaram": 1,
+    "falharam": 0,
+    "falhas": [],
+    "segundos": 490
+   }
+  }
+ },
+ {
+  "curso": "pulsar",
+  "jogo": "/home/claude/pulsar_site/pulsar-pasta.html",
+  "quando": "29/11/2026 06:35",
+  "etapas": {
+   "completa": {
+    "ok": true,
+    "passaram": 1,
+    "falharam": 0,
+    "falhas": [],
+    "segundos": 507
+   }
+  }
+ },
+ {
+  "curso": "pulsar",
+  "jogo": "/home/claude/pulsar_site/pulsar-pasta.html",
+  "quando": "29/11/2026 07:24",
+  "etapas": {
+   "leitura": {
+    "passaram": 5,
+    "falharam": 0,
+    "esperando": 0,
+    "falhas": [],
+    "esperas": [],
+    "ok": true,
+    "segundos": 6
+   },
+   "navegador": {
+    "passaram": 14,
+    "falharam": 0,
+    "esperando": 4,
+    "falhas": [],
+    "esperas": [
+     {
+      "cenario": "certificados em tamanho [1366x768]",
+      "motivo": "Sem imagem aprovada ainda. Geradas para aprovação: /home/claude/kora-qa/cursos/pulsar/qa/saida/kora-qa/certificados/mg-pulsar-v1/certificado_avancado_1366x768.png, /home/claude/kora-qa/cursos/pulsar/qa/saida/kora-qa/certificados/mg-pulsar-v1/certificado_portfolio_1366x768.png"
+     },
+     {
+      "cenario": "certificados em tamanho [390x844]",
+      "motivo": "Sem imagem aprovada ainda. Geradas para aprovação: /home/claude/kora-qa/cursos/pulsar/qa/saida/kora-qa/certificados/mg-pulsar-v1/certificado_avancado_390x844.png, /home/claude/kora-qa/cursos/pulsar/qa/saida/kora-qa/certificados/mg-pulsar-v1/certificado_portfolio_390x844.png"
+     },
+     {
+      "cenario": "certificados em tamanho [844x390]",
+      "motivo": "Sem imagem aprovada ainda. Geradas para aprovação: /home/claude/kora-qa/cursos/pulsar/qa/saida/kora-qa/certificados/mg-pulsar-v1/certificado_avancado_844x390.png, /home/claude/kora-qa/cursos/pulsar/qa/saida/kora-qa/certificados/mg-pulsar-v1/certificado_portfolio_844x390.png"
+     },
+     {
+      "cenario": "certificados em tamanho [740x360]",
+      "motivo": "Sem imagem aprovada ainda. Geradas para aprovação: /home/claude/kora-qa/cursos/pulsar/qa/saida/kora-qa/certificados/mg-pulsar-v1/certificado_avancado_740x360.png, /home/claude/kora-qa/cursos/pulsar/qa/saida/kora-qa/certificados/mg-pulsar-v1/certificado_portfolio_740x360.png"
+     }
+    ],
+    "ok": true,
+    "segundos": 118
+   },
+   "completa": {
+    "ok": true,
+    "passaram": 1,
+    "falharam": 0,
+    "falhas": [],
+    "segundos": 583
+   }
+  }
+ }
+]
