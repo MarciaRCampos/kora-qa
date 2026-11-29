@@ -12,5 +12,87 @@
     "segundos": 210
    }
   }
+ },
+ {
+  "curso": "operacao-queryzero",
+  "jogo": "/home/claude/queryzero/dist/operacao-queryzero.html",
+  "quando": "29/11/2026 06:24",
+  "etapas": {
+   "leitura": {
+    "passaram": 5,
+    "falharam": 0,
+    "esperando": 0,
+    "falhas": [],
+    "esperas": [],
+    "ok": true,
+    "segundos": 8
+   },
+   "navegador": {
+    "passaram": 10,
+    "falharam": 0,
+    "esperando": 4,
+    "falhas": [],
+    "esperas": [
+     {
+      "cenario": "certificados em tamanho [1366x768]",
+      "motivo": "Sem imagem aprovada ainda. Geradas para aprovação: /home/claude/kora-qa/cursos/operacao-queryzero/qa/saida/kora-qa/certificados/mg-queryzero-v3/certificado_basico_1366x768.png, /home/claude/kora-qa/cursos/operacao-queryzero/qa/saida/kora-qa/certificados/mg-queryzero-v3/certificado_intermediario_1366"
+     },
+     {
+      "cenario": "certificados em tamanho [390x844]",
+      "motivo": "Sem imagem aprovada ainda. Geradas para aprovação: /home/claude/kora-qa/cursos/operacao-queryzero/qa/saida/kora-qa/certificados/mg-queryzero-v3/certificado_basico_390x844.png, /home/claude/kora-qa/cursos/operacao-queryzero/qa/saida/kora-qa/certificados/mg-queryzero-v3/certificado_intermediario_390x8"
+     },
+     {
+      "cenario": "certificados em tamanho [844x390]",
+      "motivo": "Sem imagem aprovada ainda. Geradas para aprovação: /home/claude/kora-qa/cursos/operacao-queryzero/qa/saida/kora-qa/certificados/mg-queryzero-v3/certificado_basico_844x390.png, /home/claude/kora-qa/cursos/operacao-queryzero/qa/saida/kora-qa/certificados/mg-queryzero-v3/certificado_intermediario_844x3"
+     },
+     {
+      "cenario": "certificados em tamanho [740x360]",
+      "motivo": "Sem imagem aprovada ainda. Geradas para aprovação: /home/claude/kora-qa/cursos/operacao-queryzero/qa/saida/kora-qa/certificados/mg-queryzero-v3/certificado_basico_740x360.png, /home/claude/kora-qa/cursos/operacao-queryzero/qa/saida/kora-qa/certificados/mg-queryzero-v3/certificado_intermediario_740x3"
+     }
+    ],
+    "nao_se_aplica": 4,
+    "pulos": [
+     {
+      "cenario": "a ordem das alternativas muda na entrevista",
+      "motivo": "Não se aplica: o curso não tem entrevista simulada — a entrevista simulada fica só no Avançado (decisão da Márcia)"
+     },
+     {
+      "cenario": "a ordem das alternativas é sorteada no modo relâmpago",
+      "motivo": "Não se aplica: o modo relâmpago deste curso não tem alternativas"
+     },
+     {
+      "cenario": "a tela diz que é simulação",
+      "motivo": "Não se aplica: o curso não tem entrevista simulada — a entrevista simulada fica só no Avançado (decisão da Márcia)"
+     },
+     {
+      "cenario": "o aviso diz que não é processo seletivo",
+      "motivo": "Não se aplica: o curso não tem entrevista simulada — a entrevista simulada fica só no Avançado (decisão da Márcia)"
+     }
+    ],
+    "ok": true,
+    "segundos": 109
+   },
+   "completa": {
+    "ok": true,
+    "passaram": 1,
+    "falharam": 0,
+    "falhas": [],
+    "segundos": 1189
+   }
+  }
+ },
+ {
+  "curso": "operacao-queryzero",
+  "jogo": "/home/claude/queryzero/dist/operacao-queryzero.html",
+  "quando": "29/11/2026 06:46",
+  "etapas": {
+   "audio": {
+    "ok": true,
+    "passaram": 1,
+    "falharam": 0,
+    "falhas": [],
+    "segundos": 227
+   }
+  }
  }
 ]

@@ -6,10 +6,17 @@ r = lib.R()
 with sync_playwright() as p:
     b = p.chromium.launch(args=["--autoplay-policy=no-user-gesture-required"])
     for ed in [__import__("lib").ED]:
-        # dentro do site (moldura sem allow=fullscreen): botão escondido
+        # moldura sem allow=fullscreen (site antigo, ?fs=nao): botão escondido
+        base = lib.BASE; lib.BASE = base + "?fs=nao"
+        ctx, pg, fr = lib.new_page(b, ed, 1366, 768)
+        lib.BASE = base
+        fr.evaluate("Abertura.skip()"); pg.wait_for_timeout(600)
+        r.check(fr.evaluate("[...document.querySelectorAll('.qz-fullscreen')].every(x=>x.hidden)"), f"{ed}: moldura sem permissão de tela cheia: botão fica escondido")
+        ctx.close()
+        # dentro do site atual (moldura com allow=fullscreen, desde o commit a86e07d do site): botão aparece
         ctx, pg, fr = lib.new_page(b, ed, 1366, 768)
         fr.evaluate("Abertura.skip()"); pg.wait_for_timeout(600)
-        r.check(fr.evaluate("[...document.querySelectorAll('.qz-fullscreen')].every(x=>x.hidden)"), f"{ed}: no site atual, botão de tela cheia fica escondido (moldura não permite)")
+        r.check(fr.evaluate("[...document.querySelectorAll('.qz-fullscreen')].some(x=>!x.hidden)"), f"{ed}: no site atual, botão de tela cheia aparece (moldura permite)")
         fr.evaluate("document.getElementById('credits-modal').style.display='flex'"); pg.wait_for_timeout(200)
         txt = fr.evaluate("document.getElementById('credits-modal').innerText")
         r.check("Simon Sinek" in txt and "Círculo Dourado" in txt, f"{ed}: créditos citam o Círculo Dourado de Simon Sinek")

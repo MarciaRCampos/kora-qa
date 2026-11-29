@@ -1,6 +1,13 @@
 {
   "jogo": "../../../queryzero/dist/operacao-queryzero.html",
   "referencias": "qa/referencias",
-  "completa": ["bash qa/rodar.sh tudo"],
-  "audio": ["bash qa/rodar.sh audio"]
+  "completa": [
+    "bash qa/rodar.sh tudo"
+  ],
+  "audio": [
+    "bash qa/rodar.sh audio"
+  ],
+  "excecoes": {
+    "entrevista": "a entrevista simulada fica só no Avançado (decisão da Márcia)"
+  }
 }
