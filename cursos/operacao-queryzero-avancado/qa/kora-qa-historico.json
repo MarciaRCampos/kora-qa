@@ -1,0 +1,86 @@
+[
+ {
+  "curso": "operacao-queryzero-avancado",
+  "jogo": "/home/claude/queryzero/dist/operacao-queryzero-avancado.html",
+  "quando": "28/11/2026 21:47",
+  "etapas": {
+   "audio": {
+    "ok": true,
+    "passaram": 1,
+    "falharam": 0,
+    "falhas": [],
+    "segundos": 69
+   }
+  }
+ },
+ {
+  "curso": "operacao-queryzero-avancado",
+  "jogo": "/home/claude/queryzero/dist/operacao-queryzero-avancado.html",
+  "quando": "29/11/2026 06:50",
+  "etapas": {
+   "leitura": {
+    "passaram": 5,
+    "falharam": 0,
+    "esperando": 0,
+    "falhas": [],
+    "esperas": [],
+    "ok": true,
+    "segundos": 6
+   },
+   "navegador": {
+    "passaram": 13,
+    "falharam": 0,
+    "esperando": 4,
+    "falhas": [],
+    "esperas": [
+     {
+      "cenario": "certificados em tamanho [1366x768]",
+      "motivo": "Sem imagem aprovada ainda. Geradas para aprovação: /home/claude/kora-qa/cursos/operacao-queryzero-avancado/qa/saida/kora-qa/certificados/mg-queryzero-avancado-v1/certificado_avancado_1366x768.png, /home/claude/kora-qa/cursos/operacao-queryzero-avancado/qa/saida/kora-qa/certificados/mg-queryzero-avan"
+     },
+     {
+      "cenario": "certificados em tamanho [390x844]",
+      "motivo": "Sem imagem aprovada ainda. Geradas para aprovação: /home/claude/kora-qa/cursos/operacao-queryzero-avancado/qa/saida/kora-qa/certificados/mg-queryzero-avancado-v1/certificado_avancado_390x844.png, /home/claude/kora-qa/cursos/operacao-queryzero-avancado/qa/saida/kora-qa/certificados/mg-queryzero-avanc"
+     },
+     {
+      "cenario": "certificados em tamanho [844x390]",
+      "motivo": "Sem imagem aprovada ainda. Geradas para aprovação: /home/claude/kora-qa/cursos/operacao-queryzero-avancado/qa/saida/kora-qa/certificados/mg-queryzero-avancado-v1/certificado_avancado_844x390.png, /home/claude/kora-qa/cursos/operacao-queryzero-avancado/qa/saida/kora-qa/certificados/mg-queryzero-avanc"
+     },
+     {
+      "cenario": "certificados em tamanho [740x360]",
+      "motivo": "Sem imagem aprovada ainda. Geradas para aprovação: /home/claude/kora-qa/cursos/operacao-queryzero-avancado/qa/saida/kora-qa/certificados/mg-queryzero-avancado-v1/certificado_avancado_740x360.png, /home/claude/kora-qa/cursos/operacao-queryzero-avancado/qa/saida/kora-qa/certificados/mg-queryzero-avanc"
+     }
+    ],
+    "nao_se_aplica": 1,
+    "pulos": [
+     {
+      "cenario": "a ordem das alternativas é sorteada no modo relâmpago",
+      "motivo": "Não se aplica: o modo relâmpago deste curso não tem alternativas"
+     }
+    ],
+    "ok": true,
+    "segundos": 98
+   },
+   "completa": {
+    "ok": true,
+    "passaram": 1,
+    "falharam": 0,
+    "falhas": [],
+    "segundos": 923
+   }
+  }
+ },
+ {
+  "curso": "operacao-queryzero-avancado",
+  "jogo": "/home/claude/queryzero/dist/operacao-queryzero-avancado.html",
+  "quando": "29/11/2026 07:07",
+  "etapas": {
+   "audio": {
+    "ok": true,
+    "passaram": 1,
+    "falharam": 0,
+    "falhas": [],
+    "segundos": 77
+   }
+  }
+ }
+]

@@ -1,0 +1,6 @@
+{
+  "jogo": "../../../queryzero/dist/operacao-queryzero-avancado.html",
+  "referencias": "qa/referencias",
+  "completa": ["bash qa/rodar.sh tudo"],
+  "audio": ["bash qa/rodar.sh audio"]
+}
