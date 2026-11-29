@@ -14,6 +14,7 @@ Etapas, das rápidas para as lentas. Se uma falhar, as seguintes não rodam:
   leitura    segundos   cenários @leitura do kora-qa
   navegador  minutos    cenários @navegador do kora-qa
   completa   ~1 hora    testes próprios do curso (kora-qa.json → "completa")
+  conteudo   segundos   cenários @conteudo do kora-qa (Dicionário do time, regra dos três nomes)
   audio      variável   conferência das gravações (kora-qa.json → "audio")
 """
 import argparse, json, os, shutil, subprocess, sys, time, xml.etree.ElementTree as ET
@@ -21,7 +22,7 @@ from datetime import datetime
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent
-ETAPAS = ['leitura', 'navegador', 'completa', 'audio']
+ETAPAS = ['leitura', 'navegador', 'completa', 'conteudo', 'audio']
 
 
 def config(alvo: Path):
@@ -157,7 +158,7 @@ def main():
              'quando': datetime.now().strftime('%d/%m/%Y %H:%M'), 'etapas': {}}
     for e in etapas:
         t0 = time.time(); print(f'▶ {e}…', flush=True)
-        r = etapa_pytest(e, cfg, saida) if e in ('leitura', 'navegador') else etapa_comandos(e, cfg, saida)
+        r = etapa_pytest(e, cfg, saida) if e in ('leitura', 'navegador', 'conteudo') else etapa_comandos(e, cfg, saida)
         r['segundos'] = round(time.time() - t0); atual['etapas'][e] = r
         print(f'  {"ok" if r["ok"] else "FALHOU"} em {r["segundos"]} s', flush=True)
         if not r['ok']: break

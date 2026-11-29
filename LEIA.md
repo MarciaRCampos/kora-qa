@@ -26,6 +26,7 @@ alguma etapa falhar ou se houver regressão.
 | leitura | segundos | cenários `@leitura` | a cada commit (hook) |
 | navegador | ~2 min | cenários `@navegador` | a cada push (GitHub Actions) |
 | completa | ~1 h | comandos `completa` do `kora-qa.json` do curso | antes de publicar |
+| conteudo | segundos | cenários `@conteudo`: Dicionário do time (regra dos três nomes) | antes de publicar, quando o curso já tem dicionário |
 | audio | variável | comandos `audio` do `kora-qa.json` | quando uma gravação mudar |
 
 Se uma etapa falha, as seguintes não rodam. **Sem relatório verde, nada vai para o site.**

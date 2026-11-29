@@ -193,6 +193,15 @@ def gera_certificados(ctx):
     ctx['certificados'] = imgs
 
 
+@given('o dicionário do curso')
+def dicionario(ctx):
+    pg = ctx['pagina']
+    if not pg.evaluate("() => typeof __KORA_QA__.dicionario === 'function'"):
+        pytest.fail('O painel não tem dicionario() (regra dos três nomes, CONTRATO.md)')
+    ctx['dic'] = pg.evaluate('() => __KORA_QA__.dicionario()')
+    ctx['textos'] = pg.evaluate('() => __KORA_QA__.textosEmOrdem()')
+
+
 # ── Então ─────────────────────────────────────────────────────────────────────
 @then('não há erro no console')
 def sem_erro(ctx):
@@ -322,3 +331,49 @@ def igual_aprovada(ctx):
     assert not difs, 'Certificado diferente do aprovado:\n  ' + '\n  '.join(difs)
     if faltam:
         pytest.skip('Sem imagem aprovada ainda. Geradas para aprovação: ' + ', '.join(faltam))
+
+
+# ── Dicionário do time ────────────────────────────────────────────────────────
+def _formas(t):
+    fs = [t.get('oficial', '')] + list(t.get('mercado') or [])
+    return [f for f in fs if f and len(f) >= 3]
+
+def _acha(forma, texto):
+    return re.search(r'(?<![\w-])' + re.escape(forma.lower()) + r'(?![\w-])', texto.lower())
+
+@then('todo termo tem nome oficial e explicação simples')
+def dic_oficial(ctx):
+    ruins = [t.get('oficial') or str(t)[:40] for t in ctx['dic'] if not t.get('oficial') or len(t.get('explicacao', '')) < 15]
+    assert ctx['dic'], 'O dicionário está vazio'
+    assert not ruins, f'Termos sem nome oficial ou sem explicação: {ruins[:10]}'
+
+@then('todo termo traz pelo menos um jeito de falar do mercado')
+def dic_mercado(ctx):
+    ruins = [t['oficial'] for t in ctx['dic'] if not t.get('mercado')]
+    assert not ruins, f'Termos sem jeito de falar do mercado: {ruins[:10]}'
+
+@then('nenhum nome de termo aparece nos textos antes do ponto onde ele é apresentado')
+def dic_ordem(ctx):
+    textos = ctx['textos']                       # [{onde, texto}] na ordem em que o aluno vê
+    pos = {x['onde']: i for i, x in enumerate(textos)}
+    ruins = []
+    for t in ctx['dic']:
+        ap = t.get('apresentadoEm')
+        if ap not in pos:
+            ruins.append(f"{t['oficial']}: apresentadoEm '{ap}' não existe nos textos"); continue
+        for f in _formas(t):
+            for i, x in enumerate(textos[:pos[ap]]):
+                if _acha(f, x['texto']):
+                    ruins.append(f"\"{f}\" aparece em {x['onde']}, antes de ser apresentado em {ap}"); break
+    assert not ruins, 'Jargão antes da explicação:\n  ' + '\n  '.join(ruins[:15])
+
+@then('o aluno consegue abrir o dicionário pelo jogo')
+def dic_abre(ctx):
+    pg = ctx['pagina']
+    if 'dicionario' not in _telas(pg):
+        pytest.fail('O painel não lista a tela "dicionario" (o aluno precisa abrir o Dicionário do time pelo jogo)')
+    pg.evaluate("() => __KORA_QA__.progressoCompleto()")
+    pg.evaluate("() => __KORA_QA__.irPara('dicionario')"); pg.wait_for_timeout(600)
+    corpo = pg.inner_text('body').casefold()
+    faltam = [t['oficial'] for t in ctx['dic'] if t['oficial'].casefold() not in corpo]
+    assert not faltam, f'Termos que não aparecem na tela do dicionário: {faltam[:10]}'

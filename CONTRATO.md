@@ -28,5 +28,17 @@ isso servem a qualquer curso sem conhecer os nomes internos do jogo.
 | marca `data-kora-qa="certificado"` | no elemento da página onde o jogo mostra o certificado (a "moldura"). A foto do teste usa a largura e a posição que o certificado tem ali. Sem a marca, o teste procura `#certBox` e, por último, usa a página inteira, o que pode deixar a foto mais larga que no jogo |
 | `niveisCertificado()` | níveis que o curso emite (ex.: `['intermediario']`) |
 
+## Dicionário do time (regra dos três nomes, 29/11/2026)
+
+Usado pela etapa `conteudo`. Todo conceito técnico aparece com a metáfora (quando houver),
+o nome oficial (como na documentação) e o jeito que o time fala no mercado, inclusive os
+verbos aportuguesados ("commitar", "mergear", "dar push"), que também entram nos textos das aulas.
+
+| Membro | O que devolve ou faz |
+|---|---|
+| `dicionario()` | lista `{oficial, mercado:[…], metafora?, explicacao, apresentadoEm}`. `oficial`: o nome da documentação ("staging area"). `mercado`: como o time fala ("dar stage", "stagear"). `explicacao`: definição simples, de uma ou duas frases. `apresentadoEm`: o `onde` do texto em que o termo é explicado pela primeira vez |
+| `textosEmOrdem()` | todos os textos que o aluno lê, na ordem do curso: `{onde, texto}` (falas, aulas, perguntas, alternativas, dicas) |
+| tela `dicionario` | `telas()` lista `dicionario` e `irPara('dicionario')` abre o Dicionário do time, que o aluno também abre pelo jogo |
+
 Cursos com projetos de portfólio acrescentam `projetos()` e `irPara('projeto:<id>')`
 quando os cenários de projeto entrarem (versão 2).
