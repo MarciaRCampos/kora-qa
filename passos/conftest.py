@@ -283,7 +283,15 @@ def players(ctx, n):
 
 @then('a verificação de acessibilidade não acha problema grave')
 def axe(ctx):
-    pg = ctx['pagina']; pg.add_script_tag(content=AXE)
+    pg = ctx['pagina']
+    # mede com a tela parada: no meio de um fade os botões estão semitransparentes e o
+    # contraste cai (no Pulsar a falha aparecia em 1 de 2 rodadas)
+    pg.emulate_media(reduced_motion='reduce')
+    pg.evaluate("""() => Promise.race([
+      Promise.all(document.getAnimations().map(a => a.finished.catch(() => {}))),
+      new Promise(r => setTimeout(r, 3000))])""")
+    pg.wait_for_timeout(300)
+    pg.add_script_tag(content=AXE)
     r = pg.evaluate("""async () => { const r = await axe.run(document, {resultTypes:['violations']});
       return r.violations.filter(v => v.impact === 'critical' || v.impact === 'serious')
         .map(v => ({regra: v.id, impacto: v.impact, ajuda: v.help, quantos: v.nodes.length,
