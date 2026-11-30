@@ -167,6 +167,34 @@ def toca_falas(ctx, n):
       return criados + document.querySelectorAll('audio').length - antes;
     }""", n)
 
+# Botões que só revelam algo na mesma tela ("Ver a resposta", "Dica") têm a marca
+# data-kora-qa="revela". Os lugares vêm de revelacoes(); as telas de telas() também
+# são varridas, caso tenham um botão desses logo de cara.
+REVELA = '[data-kora-qa="revela"]'
+
+@when('o aluno toca em cada botão de revelar do curso')
+def revela_tudo(ctx):
+    pg = ctx['pagina']
+    tem = pg.evaluate("() => typeof __KORA_QA__.falasTocadas === 'function'")
+    if not tem:
+        pytest.skip('Esperando o curso: falta falasTocadas() no painel (CONTRATO.md, "Cada fala toca uma vez")')
+    lugares = pg.evaluate("() => typeof __KORA_QA__.revelacoes === 'function' ? __KORA_QA__.revelacoes().map(r => r.id) : []")
+    lugares += [t for t in pg.evaluate('() => __KORA_QA__.telas().map(t => t.id)') if t not in PULAR_TELAS]
+    vistos, repetidas = 0, []
+    for lugar in lugares:
+        pg.evaluate('t => __KORA_QA__.irPara(t)', lugar); pg.wait_for_timeout(450)
+        for _ in range(5):                       # pode haver mais de um botão (dica, depois resposta)
+            bt = pg.locator(REVELA + ':visible')
+            if not bt.count(): break
+            antes = pg.evaluate('() => __KORA_QA__.falasTocadas()')
+            bt.first.click(); pg.wait_for_timeout(350); vistos += 1
+            novas = pg.evaluate('() => __KORA_QA__.falasTocadas()')[len(antes):]
+            if antes and antes[-1] in novas:
+                repetidas.append(f'{lugar}: "{str(antes[-1])[:60]}"')
+    if not vistos:
+        pytest.skip('Não se aplica: o curso não tem botão de revelar (marca data-kora-qa="revela")')
+    ctx['revela'] = {'vistos': vistos, 'repetidas': repetidas}
+
 @when('cada nível de certificado do curso é gerado')
 def gera_certificados(ctx):
     pg = ctx['pagina']
@@ -412,3 +440,10 @@ def cert_cabe(ctx):
     ruins = [f"{niv}: fora da moldura {g['fora']}" for niv, g in ctx['geometria'].items() if g['fora']]
     ruins += [f"{niv}: sobreposição {g['sobre']}" for niv, g in ctx['geometria'].items() if g['sobre']]
     assert not ruins, f'Certificado transbordando em {ctx["tamanho"]}:\n  ' + '\n  '.join(ruins)
+
+
+@then('nenhuma fala toca de novo ao revelar')
+def revela_sem_repetir(ctx):
+    r = ctx['revela']
+    assert not r['repetidas'], (f'{len(r["repetidas"])} de {r["vistos"]} botões de revelar repetiram a fala que já tinha tocado: '
+                                + '; '.join(r['repetidas'][:6]))

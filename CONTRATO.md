@@ -24,6 +24,9 @@ isso servem a qualquer curso sem conhecer os nomes internos do jogo.
 | `textos.avisoSimulacao`, `textos.parecerSimulacao` | os textos exatos da entrevista simulada |
 | `falas()` | chaves de todas as falas gravadas |
 | `tocar(chave)` | toca uma fala pelo player do jogo |
+| `falasTocadas()` | chaves das falas que o jogo começou a dizer desde que abriu, na ordem e com repetições, com a voz ligada ou não (fala sem chave entra pelo texto). Usado pelo cenário "Cada fala toca uma vez" (30/11/2026). Sem ela, o cenário fica esperando o curso, sem reprovar |
+| marca `data-kora-qa="revela"` | em todo botão que só revela algo na mesma tela, sem trocar de passo: "Ver a resposta", "Dica", "Revelar". Tocar nele não pode repetir a fala que já tocou |
+| `revelacoes()` | opcional: lista `{id, titulo?}` dos lugares com botão de revelar que `telas()` não alcança (ex.: um quadro no meio da aula guiada). `irPara(id)` abre o lugar com o botão na tela e a fala do lugar já tocada. Ex.: `revela:<capítulo>:<quadro>` |
 | `certificado(nivel)` | elemento do certificado do nível, com nome fixo `Nome de Teste` e dados de teste completos: nos níveis que pedem projeto, projetos fictícios (2 no Avançado, 3 no Portfólio completo), para a foto mostrar a lista de projetos |
 | marca `data-kora-qa="certificado"` | no elemento da página onde o jogo mostra o certificado (a "moldura"). A foto do teste usa a largura e a posição que o certificado tem ali. Sem a marca, o teste procura `#certBox` e, por último, usa a página inteira, o que pode deixar a foto mais larga que no jogo |
 | `niveisCertificado()` | níveis que o curso emite (ex.: `['intermediario']`) |

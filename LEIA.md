@@ -24,7 +24,7 @@ alguma etapa falhar ou se houver regressão.
 | Etapa | Tempo | O que roda | Quando |
 |---|---|---|---|
 | leitura | segundos | cenários `@leitura` | a cada commit (hook) |
-| navegador | ~2 min | cenários `@navegador` | a cada push (GitHub Actions) |
+| navegador | ~2 min | cenários `@navegador`, inclusive "Cada fala toca uma vez" (botão de revelar não repete fala) | a cada push (GitHub Actions) |
 | completa | ~1 h | comandos `completa` do `kora-qa.json` do curso | antes de publicar |
 | conteudo | segundos | cenários `@conteudo`: Dicionário do time (regra dos três nomes) | antes de publicar, quando o curso já tem dicionário |
 | audio | variável | comandos `audio` do `kora-qa.json` | quando uma gravação mudar |
