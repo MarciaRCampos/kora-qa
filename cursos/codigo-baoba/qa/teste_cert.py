@@ -25,13 +25,15 @@ with sync_playwright() as p:
     if q.evaluate("document.documentElement.scrollWidth>innerWidth+1"): falhas.append(f'{w}x{h}: rolagem lateral no certificado')
     cw=q.evaluate("(()=>{const c=document.querySelector('#certBox .kc.cert'); return c?c.getBoundingClientRect().width:0})()")
     if not cw or cw>w: falhas.append(f'{w}x{h}: certificado não cabe ({cw})')
-    bp=q.evaluate("(()=>{const b=document.querySelector('#bPort'); if(!b) return null; const c=b.closest('.real'); b.scrollIntoView(); const r=b.getBoundingClientRect(); return {bt:b.textContent, txt:c.textContent, cabe:r.right<=innerWidth&&r.left>=0}})()")
-    if bp is None: falhas.append(f'{w}x{h}: caixa do Portfólio completo não aparece')
-    else:
-      if bp['bt']!='Emita no site': falhas.append(f'{w}x{h}: botão do portfólio diz {bp["bt"]!r}')
-      if 'R$' in bp['txt']: falhas.append(f'{w}x{h}: preço dentro do jogo')
-      if not bp['cabe']: falhas.append(f'{w}x{h}: botão do portfólio cortado')
-      q.screenshot(path=A.captura(f'port_{w}x{h}.png')); q.evaluate("scrollTo(0,0)")
+    # curso gratuito (30/11/2026): curso completo + 3 projetos = Portfólio completo, sem pagamento nem botão de emissão
+    st=q.evaluate("({niv:certNiv, porNivel:nivelCert(), bport:!!document.querySelector('#bPort'), txt:document.querySelector('#telas').innerText})")
+    if st['niv']!='portfolio' or st['porNivel']!='portfolio': falhas.append(f'{w}x{h}: com 3 projetos o nível é {st["niv"]}, não portfolio')
+    if st['bport']: falhas.append(f'{w}x{h}: botão de emissão do portfólio ainda aparece')
+    for proibido in ['R$','9,90','emissão','Emita no site','pagamento']:
+      if proibido in st['txt']: falhas.append(f'{w}x{h}: texto de cobrança na tela do certificado ({proibido!r})')
+    if w==390:
+      dois=q.evaluate("S.port.feitos=['frete','vendas']; nivelCert()"); q.evaluate("S.port.feitos=['frete','vendas','estoque']")
+      if dois!='avancado': falhas.append(f'com 2 projetos o nível é {dois}, não avancado')
     q.screenshot(path=A.captura(f'cert_{w}x{h}.png')); q.close()
   b.close()
 print('\n'.join(falhas) or 'tudo certo')

@@ -127,6 +127,12 @@ def _main():
                 f.evaluate('abrirCertificado()'); pg.wait_for_timeout(2500)
                 c = certs(pg); ok(len(c) == 2, f'[{nome}] certificado depois do final repetiu o aviso ({len(c)})')
                 if len(c) == 2: confere(f, c[1], 'avancado', base)
+                # curso gratuito (30/11/2026): com os 3 projetos sai o Portfólio completo, sem pagamento, e o site recebe o aviso
+                f.evaluate("S.feitos[14]=true; S.port.feitos=['frete','vendas','estoque']; salvar(); abrirCertificado()"); pg.wait_for_timeout(2500)
+                c = certs(pg); ok(len(c) == 3 and c[2]['nivel'] == 'portfolio', f'[{nome}] portfólio: avisos {[(x["nivel"]) for x in c]}')
+                if len(c) == 3:
+                    confere(f, c[2], 'portfolio', base); ok(c[2]['horas'] == 50, f'[portfólio] horas {c[2]["horas"]}')
+                ok(not f.locator('#bPort').count(), '[portfólio] botão de emissão ainda aparece')
             ok(not errs, f'[{nome}] console {errs[:3]}')
             pg.close()
 
