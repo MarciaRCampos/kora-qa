@@ -129,5 +129,26 @@
     "segundos": 108
    }
   }
+ },
+ {
+  "curso": "codigo-baoba",
+  "jogo": "/home/claude/codigo-baoba/index.html",
+  "quando": "30/11/2026 22:48",
+  "etapas": {
+   "navegador": {
+    "passaram": 18,
+    "falharam": 0,
+    "esperando": 1,
+    "falhas": [],
+    "esperas": [
+     {
+      "cenario": "revelar uma resposta ou dica não repete a fala",
+      "motivo": "Esperando o curso: falta falasTocadas() no painel (CONTRATO.md, \"Cada fala toca uma vez\")"
+     }
+    ],
+    "ok": true,
+    "segundos": 120
+   }
+  }
  }
 ]
